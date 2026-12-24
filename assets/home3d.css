@@ -80,3 +80,28 @@
 @media (prefers-reduced-motion:reduce){
   .h3,.h3-tint,.h3-stage,.h3-surf{transition:none}
 }
+
+/* ---------- Print window (assets/print-kit.js) ---------- */
+.pk{border:none;border-radius:18px;padding:0;width:min(1040px,94vw);max-height:92vh;background:#fff;color:#231710;box-shadow:0 30px 80px rgba(35,23,16,.35);margin:auto}
+.pk::backdrop{background:rgba(35,23,16,.45)}
+.pk-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);max-height:92vh}
+.pk-form{padding:26px 26px 22px;overflow:auto}
+.pk-form h2{font-size:28px}
+.pk-note{margin-top:6px;font-size:14.5px;line-height:1.45;color:#5E5249}
+.pk-form label{display:block;margin-top:12px}
+.pk-form label span{display:block;font-weight:700;font-size:13.5px;margin-bottom:4px}
+.pk-form input,.pk-form textarea{width:100%;font:inherit;font-size:16px;padding:10px 13px;border:1.5px solid #D3C7B8;border-radius:10px;background:#fff;color:#231710;resize:vertical}
+.pk-form input:focus,.pk-form textarea:focus{outline:none;border-color:#231710}
+.pk-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pk .btn{display:inline-block;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:99px;border:1.5px solid #231710;color:#231710;background:#fff;cursor:pointer}
+.pk .btn.solid{background:#231710;color:#fff}
+.pk-view{background:#F4F0EA;display:flex;align-items:center;justify-content:center;padding:26px;min-height:0}
+.pk-view canvas{max-width:100%;max-height:calc(92vh - 52px);width:auto;height:auto;box-shadow:0 8px 28px rgba(35,23,16,.22);background:#fff}
+.pk-view.card canvas{width:100%}
+@media (max-width:760px){
+  .pk-in{display:flex;flex-direction:column;overflow:auto}
+  .pk-view{order:-1;flex:none}
+  .pk-view{padding:14px}
+  .pk-view canvas{max-height:38vh}
+  .pk-form{overflow:visible;padding:18px}
+}

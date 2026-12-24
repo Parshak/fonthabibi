@@ -8,6 +8,7 @@
 import { loadData, esc, useFont, cssStack, nearestWeight } from "./fh-core.js?v=20261224a";
 import { buildPack, saveBytes, docx, pptx, cvDocx } from "./kit-pack.js?v=20261224a";
 import { BIZ } from "./site-content.js?v=20261224a";
+import { openPrint } from "./print-kit.js?v=20261225b";
 
 const $ = (s, el = document) => el.querySelector(s);
 const root = $("#h3");
@@ -159,6 +160,13 @@ async function start() {
     }[b.dataset.get]();
     saveBytes(got[0], got[1], got[2]);
     $("#h3-got").textContent = got[3];
+  });
+  // Print files: a small window to write your own words, then a PDF.
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-print]"); if (!b) return;
+    stopAuto();
+    const k = LOOKS[at], biz = k.ind[0], s = BIZ[biz] || {};
+    openPrint(b.dataset.print, k, IDX, { name: typed || s.name, typed: !!typed, label: IND[biz] || "", biz: s });
   });
   // The "more looks" section below uses the same name.
   $("#h3-name").addEventListener("input", (e) => { const n = $("#nt-name"); if (n) { n.value = e.target.value; n.dispatchEvent(new Event("input")); } });
