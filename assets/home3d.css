@@ -1,0 +1,80 @@
+/* ============================================================
+   The 3D home page hero: a toy shop rendered in Blender that
+   wears the visitor's name, fonts and colors. The picture is one
+   image; the colors are flat tints multiplied through masks, and
+   the name is real text placed on the blank sign, board, card and
+   screen. No 3D engine runs in the browser, so it stays quick on
+   phones. Script: /assets/home3d.js
+   ============================================================ */
+.h3{--bd:#FFD45C;--ink:#231710;background:var(--bd);color:var(--ink);transition:background-color .7s ease,color .7s ease;overflow:hidden}
+.h3-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:clamp(12px,2vw,36px);padding-top:clamp(26px,4vw,54px);padding-bottom:clamp(26px,4vw,54px)}
+.h3-kicker{font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.h3 h1{margin-top:12px;font-size:clamp(38px,4.6vw,66px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance;min-height:2.05em}
+.h3-sub{margin-top:16px;max-width:46ch;font-size:clamp(16.5px,1.35vw,19px);line-height:1.55}
+.h3-field{display:block;margin-top:24px;max-width:460px}
+.h3-field span{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.h3-field input{width:100%;font-size:19px;font-weight:600;padding:14px 20px;border-radius:99px;border:2px solid var(--ink);background:#fff;color:#231710;outline:none}
+.h3-field input:focus{box-shadow:0 0 0 4px rgba(255,255,255,.65)}
+.h3-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.h3 .btn{border-color:var(--ink);color:var(--ink);cursor:pointer;font-family:var(--font-ui)}
+.h3 .btn.solid{background:var(--ink);color:#fff}
+.h3 .btn.solid:hover{background:#fff;color:#231710}
+.h3 .btn.line{background:rgba(255,255,255,.35)}
+.h3 .btn.line:hover{background:#fff;color:#231710}
+.h3-kit{margin-top:16px;font-size:14.5px;font-weight:600;opacity:.85;min-height:1.5em}
+.h3-kit b{font-weight:800}
+
+/* The picture. --k scales the 1600 x 1280 drawing space to the stage. */
+.h3-stage{position:relative;aspect-ratio:1600/1280;width:112%;margin:-2% -8% -4% -4%;isolation:isolate;transform:perspective(1600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;will-change:transform}
+.h3-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.h3-tint{position:absolute;inset:0;mix-blend-mode:multiply;background-color:var(--c,#fff);transition:background-color .7s ease;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;pointer-events:none}
+.h3-world{position:absolute;left:0;top:0;width:1600px;height:1280px;transform-origin:0 0;transform:scale(var(--k,1));pointer-events:none}
+.h3-surf{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .25s ease;backface-visibility:hidden}
+.h3-surf.print{mix-blend-mode:multiply}
+.h3-surf.out{opacity:0}
+.h3-surf *{margin:0}
+
+/* Shop sign */
+.s-sign{width:682px;height:120px}
+.s-sign b{white-space:nowrap;line-height:1;font-size:88px;padding:0 10px}
+/* A-board */
+.s-board{width:200px;height:281px;justify-content:flex-start;padding:16px 12px 10px;gap:7px}
+.s-board small{font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+.s-board b{font-size:30px;line-height:1.02;overflow-wrap:anywhere}
+.s-board .ln{display:flex;justify-content:space-between;gap:6px;width:100%;font-size:15.5px;line-height:1.25;text-align:left;border-top:1.5px dotted currentColor;padding-top:6px}
+.s-board .ln span:last-child{white-space:nowrap}
+/* Business card */
+.s-card{width:354px;height:200px;align-items:flex-start;text-align:left;padding:22px 26px;gap:5px}
+.s-card i{display:block;width:54px;height:9px;border-radius:9px;margin-bottom:8px}
+.s-card b{font-size:38px;line-height:1.05;white-space:nowrap;display:block}
+.s-card span{font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+.s-card small{font-size:15px;line-height:1.35;margin-top:auto}
+/* Laptop screen: a real little website, so it is not printed but lit */
+.s-screen{width:440px;height:280px;align-items:flex-start;text-align:left;justify-content:flex-start;padding:0;border-radius:4px}
+.s-screen .bar{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 20px;font-size:21px;border-bottom:2px solid rgba(0,0,0,.1)}
+.s-screen .bar i{display:block;width:70px;height:16px;border-radius:9px}
+.s-screen b{font-size:42px;line-height:1.02;padding:22px 20px 0}
+.s-screen p{font-size:17px;line-height:1.35;padding:10px 20px 0;opacity:.8}
+.s-screen em{font-style:normal;font-size:17px;font-weight:700;margin:14px 20px 0;padding:9px 18px;border-radius:99px}
+.s-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 38%)}
+
+.h3-note{background:#fff;border-top:1px solid var(--shell-line);padding:18px 0;font-size:15px;color:var(--shell-muted)}
+.h3-note a{color:var(--shell-link);font-weight:600}
+
+@media (max-width:900px){
+  /* Phone: headline, then the shop, then the name box, so typing shows on screen */
+  .h3-in{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:22px;padding-bottom:22px}
+  .h3-copy{display:contents}
+  .h3-kicker{display:none}
+  .h3 h1{order:1;min-height:0;margin-top:0;font-size:clamp(32px,9vw,46px)}
+  .h3-stage{order:2;width:124%;margin:-6% -12% -9% -12%}
+  .h3-field{order:3;margin-top:0;max-width:none}
+  .h3-row{order:4}
+  .h3-kit{order:5}
+  .h3-sub{order:6;margin-top:10px}
+  .h3-row .btn{flex:1 1 auto;text-align:center}
+  .h3-row .btn.solid{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .h3,.h3-tint,.h3-stage,.h3-surf{transition:none}
+}
