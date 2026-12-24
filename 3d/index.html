@@ -50,24 +50,34 @@
   <section class="h3" id="h3">
     <div class="wrap h3-in">
       <div class="h3-copy">
-        <p class="h3-kicker">Fonts, colors and designs that already go together</p>
         <h1 id="h3-title">Type your name. Watch it open for business.</h1>
-        <p class="h3-sub">Pick a look. FontHabibi puts it on your sign, your card, your menu and your website, then gives you the files for Word, PowerPoint, Canva or your AI.</p>
-        <label class="h3-field"><span>Your name or business</span>
+        <p class="h3-sub">Pick a look you like, then take it as a website, a Word file, slides or a CV. Free, no account, and nothing you type leaves your device.</p>
+        <label class="h3-field"><span>1. Your name or business</span>
           <input id="h3-name" type="text" maxlength="26" placeholder="Type it here" autocomplete="off" spellcheck="false"></label>
-        <div class="h3-row">
-          <button type="button" class="btn solid" id="h3-next">Change the look</button>
-          <a class="btn line" id="h3-make" href="/make/">Make it my website</a>
-          <button type="button" class="btn line" id="h3-dl">Download this look</button>
+        <div class="h3-step"><span>2. Pick a look</span>
+          <div class="h3-row">
+            <button type="button" class="btn line" id="h3-prev" aria-label="Previous look">‹ Back</button>
+            <button type="button" class="btn solid" id="h3-next">Next look ›</button>
+          </div>
+          <p class="h3-kit" id="h3-kit" aria-live="polite"></p>
         </div>
-        <p class="h3-kit" id="h3-kit" aria-live="polite"></p>
+        <div class="h3-step"><span>3. Take it with you</span>
+          <div class="h3-row h3-get">
+            <a class="btn line" id="h3-make" href="/make/">Website</a>
+            <button type="button" class="btn line" data-get="word">Word</button>
+            <button type="button" class="btn line" data-get="slides">PowerPoint</button>
+            <button type="button" class="btn line" data-get="cv">CV</button>
+            <button type="button" class="btn line" data-get="all">Everything (.zip)</button>
+          </div>
+          <p class="h3-kit" id="h3-got" aria-live="polite"></p>
+        </div>
       </div>
       <div class="h3-stage" id="h3-stage" role="img" aria-label="A small toy shop. Its sign, street board, business card and laptop show the name you type, in the fonts and colors of the chosen look.">
         <img src="/assets/3d/shop.webp?v=20261224a" width="1600" height="1280" alt="" decoding="async" fetchpriority="high">
       </div>
     </div>
   </section>
-  <div class="h3-note"><div class="wrap">This is a sample of a new home page. The shop was built and lit in Blender; your name and colors are added live in your browser, so nothing you type leaves your device. <a href="/">See the current home page</a></div></div>
+  <div class="h3-note"><div class="wrap">This sample is now also the home page on this preview. The shop was built and lit in Blender; your name and colors are added live in your browser, so nothing you type leaves your device. <a href="/">See the current home page</a></div></div>
 </main>
 
 <script type="module" src="/assets/home3d.js?v=20261224a"></script>

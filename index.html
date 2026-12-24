@@ -9,7 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FontHabibi · Free font and color kits for your website</title>
+<title>FontHabibi · Your name, designed for everything</title>
 <meta name="description" content="FontHabibi is a free library of ready-made font and color kits. Pick what you're building, see each kit as a real website, and copy it into any AI builder or your own CSS.">
 <meta property="og:title" content="FontHabibi · Free font and color kits for your website">
 <meta property="og:description" content="Pick what you're building, see each kit as a real website, and copy it into any AI builder or your own CSS.">
@@ -23,6 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600&family=Karla:wght@400&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@700&family=Inter:wght@400&family=JetBrains+Mono:wght@400;700&family=Caveat:wght@600&family=Work+Sans:wght@400&family=Abril+Fatface&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tool.css?v=20261224a">
 <link rel="stylesheet" href="/assets/name-try.css?v=20261224a">
+<link rel="stylesheet" href="/assets/home3d.css?v=20261224a">
+<link rel="preload" as="image" href="/assets/3d/shop.webp?v=20261224a">
 <script src="/assets/look.js?v=20261224a"></script>
 <script src="/assets/support.js?v=20261224a"></script>
 
@@ -168,7 +170,7 @@ h2{font-size:clamp(27px,3.1vw,40px);line-height:1.06}
 </head>
 
 <body>
-<a class="skip" href="#inside">Skip to what's inside</a>
+<a class="skip" href="#h3-name">Skip to the name box</a>
 
 <header class="topbar">
   <div class="topbar-in">
@@ -189,95 +191,41 @@ h2{font-size:clamp(27px,3.1vw,40px);line-height:1.06}
 
 <main>
   <!-- ══════════════ What it is ══════════════ -->
-  <section class="hero">
-    <div class="wrap hero-in">
-      <h1>Fonts and colors that already go together.</h1>
-      <p class="hero-sub">FontHabibi is a free library of ready-made font and color kits. Pick what you're building, see each kit as a real website, and copy it into any AI builder or your own CSS.</p>
-      <div class="cta">
-        <a class="btn solid" href="/library/">Browse kits</a>
-        <a class="btn line" href="/type-ground-mixer-pro">Open the mixer</a>
-        <span class="free">Free, no account needed.</span>
+  <section class="h3" id="h3">
+    <div class="wrap h3-in">
+      <div class="h3-copy">
+        <h1 id="h3-title">Type your name. Watch it open for business.</h1>
+        <p class="h3-sub">Pick a look you like, then take it as a website, a Word file, slides or a CV. Free, no account, and nothing you type leaves your device.</p>
+        <label class="h3-field"><span>1. Your name or business</span>
+          <input id="h3-name" type="text" maxlength="26" placeholder="Type it here" autocomplete="off" spellcheck="false"></label>
+        <div class="h3-step"><span>2. Pick a look</span>
+          <div class="h3-row">
+            <button type="button" class="btn line" id="h3-prev" aria-label="Previous look">‹ Back</button>
+            <button type="button" class="btn solid" id="h3-next">Next look ›</button>
+          </div>
+          <p class="h3-kit" id="h3-kit" aria-live="polite"></p>
+        </div>
+        <div class="h3-step"><span>3. Take it with you</span>
+          <div class="h3-row h3-get">
+            <a class="btn line" id="h3-make" href="/make/">Website</a>
+            <button type="button" class="btn line" data-get="word">Word</button>
+            <button type="button" class="btn line" data-get="slides">PowerPoint</button>
+            <button type="button" class="btn line" data-get="cv">CV</button>
+            <button type="button" class="btn line" data-get="all">Everything (.zip)</button>
+          </div>
+          <p class="h3-kit" id="h3-got" aria-live="polite"></p>
+        </div>
       </div>
-
-      <!-- Four real kits from the library, drawn the way the library draws them.
-           Built from /data by a script, so the fonts and colors are exact. -->
-      <div class="hero-kits" aria-label="Sample kits">
-      <a class="hk" href="/library/?ind=beauty">
-        <span class="site" style="background:radial-gradient(680px 440px at 0% 0%, rgba(20,125,116,.10), transparent 58%), linear-gradient(0deg, #EEF7F6, #EEF7F6);color:#142B29;font-family:&#39;Karla&#39;, system-ui, -apple-system, &#39;Segoe UI&#39;, sans-serif">
-          <span class="site-nav" style="border-color:#D6E8E5">
-            <span class="site-logo" style="font-family:&#39;Playfair Display&#39;, Georgia, &#39;Times New Roman&#39;, serif;font-weight:600">Still Water Spa</span>
-            <span class="site-links" style="font-family:&#39;Space Mono&#39;, ui-monospace, Menlo, Consolas, monospace;color:#5D7573"><span>Treatments</span><span>Gift cards</span><span>Book</span></span>
-          </span>
-          <span class="site-hero">
-            <span class="site-h" style="font-family:&#39;Playfair Display&#39;, Georgia, &#39;Times New Roman&#39;, serif;font-weight:600">Slow down for an hour</span>
-            <span class="site-p" style="color:#5D7573">Facials, massage and quiet rooms made for doing nothing.</span>
-            <span class="site-btns" style="font-family:&#39;Space Mono&#39;, ui-monospace, Menlo, Consolas, monospace">
-              <span class="site-btn" style="background:#147D74;color:#E8FBF8;border-radius:16px">Book a treatment</span>
-              <span class="site-btn" style="border-color:#D6E8E5;border-radius:16px">See treatments</span>
-            </span>
-          </span>
-        </span>
-        <span class="hk-cap"><b>Beauty and spa</b>Playfair Display with Karla</span>
-      </a>
-      <a class="hk" href="/library/?ind=tech">
-        <span class="site" style="background:radial-gradient(900px 480px at 50% -12%, rgba(124,147,255,.22), transparent 62%), linear-gradient(0deg, #0B1020, #0B1020);color:#EAEDF8;font-family:&#39;Inter&#39;, system-ui, -apple-system, &#39;Segoe UI&#39;, sans-serif">
-          <span class="site-nav" style="border-color:#232C4A">
-            <span class="site-logo" style="font-family:&#39;Space Grotesk&#39;, system-ui, -apple-system, &#39;Segoe UI&#39;, sans-serif;font-weight:700">Relay</span>
-            <span class="site-links" style="font-family:&#39;JetBrains Mono&#39;, ui-monospace, Menlo, Consolas, monospace;color:#8B93B4"><span>Product</span><span>Pricing</span><span>Docs</span></span>
-          </span>
-          <span class="site-hero">
-            <span class="site-h" style="font-family:&#39;Space Grotesk&#39;, system-ui, -apple-system, &#39;Segoe UI&#39;, sans-serif;font-weight:700">Ship the update tonight</span>
-            <span class="site-p" style="color:#8B93B4">Preview every change, then roll it out with one click.</span>
-            <span class="site-btns" style="font-family:&#39;JetBrains Mono&#39;, ui-monospace, Menlo, Consolas, monospace">
-              <span class="site-btn" style="background:#7C93FF;color:#0A0F22;border-radius:12px">Start free</span>
-              <span class="site-btn" style="border-color:#232C4A;border-radius:12px">Read the docs</span>
-            </span>
-          </span>
-        </span>
-        <span class="hk-cap"><b>Tech and SaaS</b>Space Grotesk with Inter</span>
-      </a>
-      <a class="hk" href="/library/?ind=kids">
-        <span class="site" style="background:radial-gradient(860px 520px at 88% 0%, rgba(193,62,140,.16), transparent 58%), radial-gradient(760px 460px at 0% 100%, rgba(255,158,94,.18), transparent 58%), linear-gradient(0deg, #FBF6F3, #FBF6F3);color:#25161E;font-family:&#39;Work Sans&#39;, system-ui, -apple-system, &#39;Segoe UI&#39;, sans-serif">
-          <span class="site-nav" style="border-color:#EEDCE4">
-            <span class="site-logo" style="font-family:&#39;Caveat&#39;, cursive;font-weight:600">Little Acorns</span>
-            <span class="site-links" style="font-family:&#39;Space Mono&#39;, ui-monospace, Menlo, Consolas, monospace;color:#7A6470"><span>Playgroups</span><span>Parties</span><span>Visit</span></span>
-          </span>
-          <span class="site-hero">
-            <span class="site-h" style="font-family:&#39;Caveat&#39;, cursive;font-weight:600">Big days for small people</span>
-            <span class="site-p" style="color:#7A6470">Play, paint and make a mess, then go home tired and happy.</span>
-            <span class="site-btns" style="font-family:&#39;Space Mono&#39;, ui-monospace, Menlo, Consolas, monospace">
-              <span class="site-btn" style="background:#C13E8C;color:#FFF3FA;border-radius:16px">Book a visit</span>
-              <span class="site-btn" style="border-color:#EEDCE4;border-radius:16px">Party packages</span>
-            </span>
-          </span>
-        </span>
-        <span class="hk-cap"><b>Kids and family</b>Caveat with Work Sans</span>
-      </a>
-      <a class="hk" href="/library/?ind=restaurant">
-        <span class="site" style="background:linear-gradient(0deg, #1C160D, #1C160D);color:#F1E9DC;font-family:&#39;Work Sans&#39;, system-ui, -apple-system, &#39;Segoe UI&#39;, sans-serif">
-          <span class="site-nav" style="border-color:#3A3222">
-            <span class="site-logo" style="font-family:&#39;Abril Fatface&#39;, system-ui, sans-serif;font-weight:400">Olive &amp; Ember</span>
-            <span class="site-links" style="font-family:&#39;Space Mono&#39;, ui-monospace, Menlo, Consolas, monospace;color:#A2967F"><span>Menu</span><span>Hours</span><span>Find us</span></span>
-          </span>
-          <span class="site-hero">
-            <span class="site-h" style="font-family:&#39;Abril Fatface&#39;, system-ui, sans-serif;font-weight:400">Dinner is ready at seven</span>
-            <span class="site-p" style="color:#A2967F">Seasonal plates, a short wine list and a table by the window.</span>
-            <span class="site-btns" style="font-family:&#39;Space Mono&#39;, ui-monospace, Menlo, Consolas, monospace">
-              <span class="site-btn" style="background:#F2B33D;color:#2E2103;border-radius:12px">Book a table</span>
-              <span class="site-btn" style="border-color:#3A3222;border-radius:12px">See the menu</span>
-            </span>
-          </span>
-        </span>
-        <span class="hk-cap"><b>Restaurant and café</b>Abril Fatface with Work Sans</span>
-      </a>
+      <div class="h3-stage" id="h3-stage" role="img" aria-label="A small toy shop. Its sign, street board, business card and laptop show the name you type, in the fonts and colors of the chosen look.">
+        <img src="/assets/3d/shop.webp?v=20261224a" width="1600" height="1280" alt="" decoding="async" fetchpriority="high">
       </div>
     </div>
   </section>
 
   <!-- ══════════════ Your name on everything ══════════════ -->
-  <section class="sec after-hero" id="your-name">
+  <section class="sec" id="your-name">
     <div class="wrap" id="name-try">
-      <h2>See your name in it</h2>
+      <h2>More looks for your name</h2>
       <p class="sec-lede">Type your name or your business. See it on a sign, a business card, a menu, an invitation and a website, each in a different look. Download the one you like for Word, PowerPoint, Canva or your AI, or turn it into a website.</p>
       <div class="nt-box">
         <input id="nt-name" type="text" placeholder="Type your name or business" aria-label="Your name or business" autocomplete="off" maxlength="40">
@@ -433,6 +381,7 @@ Use only these fonts and colors for everything you build.
   </div>
 </footer>
 
+<script type="module" src="/assets/home3d.js?v=20261224a"></script>
 <script type="module" src="/assets/name-try.js?v=20261224a"></script>
 <script>
 /* ============================================================

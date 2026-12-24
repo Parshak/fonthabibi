@@ -6,14 +6,14 @@
    them change the look, download it, or turn it into a website.
    ============================================================ */
 import { loadData, esc, useFont, cssStack, nearestWeight } from "./fh-core.js?v=20261224a";
-import { buildPack, saveBytes } from "./kit-pack.js?v=20261224a";
+import { buildPack, saveBytes, docx, pptx, cvDocx } from "./kit-pack.js?v=20261224a";
 import { BIZ } from "./site-content.js?v=20261224a";
 
 const $ = (s, el = document) => el.querySelector(s);
 const root = $("#h3");
 const BASE = [1600, 1280];
 const GROUPS = ["accent", "wall", "sign", "trim", "plinth", "accent2"];
-let IDX, IND = {}, LOOKS = [], at = 0, typed = "", auto = null;
+let IDX, IND = {}, LOOKS = [], at = 0, typed = "", auto = null, turn = 0;
 
 /* ---------- color ---------- */
 const rgb = (h) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -92,7 +92,7 @@ function show(first) {
   root.style.setProperty("--bd", P.backdrop); root.style.setProperty("--ink", P.ink);
   GROUPS.forEach((g) => $(`.h3-tint[data-g="${g}"]`).style.setProperty("--c", P[g]));
   $("#h3-title").style.cssText = fd;
-  $("#h3-kit").innerHTML = `This look: <b>${esc(v.name)}</b> on <b>${esc(k.G.name)}</b>. ${at + 1} of ${LOOKS.length}, from 555 in the library.`;
+  $("#h3-kit").innerHTML = `Look ${at + 1} of ${LOOKS.length}: <b>${esc(v.name)}</b> on <b>${esc(k.G.name)}</b>. <a href="/library/">See all 555</a>`;
   $("#h3-make").href = `/make/?for=${encodeURIComponent(biz)}&kit=${encodeURIComponent(k.id)}${typed ? "&name=" + encodeURIComponent(typed) : ""}`;
   const n = esc(name), ink = P.printInk;
   const html = {
@@ -111,8 +111,9 @@ function show(first) {
     const face = `${dw} 88px "${v.d}"`;
     if (document.fonts && document.fonts.load) document.fonts.load(face, name).then(fitAll).catch(() => {});
   };
+  const mine = ++turn;
   if (first) paint();
-  else { document.querySelectorAll(".h3-surf").forEach((e) => e.classList.add("out")); setTimeout(paint, 240); }
+  else { document.querySelectorAll(".h3-surf").forEach((e) => e.classList.add("out")); setTimeout(() => { if (mine === turn) paint(); }, 240); }
 }
 
 function resize() {
@@ -139,15 +140,28 @@ async function start() {
   if (!still) auto = setInterval(() => { at = (at + 1) % LOOKS.length; show(); }, 5200);
   let tm;
   $("#h3-name").addEventListener("input", (e) => { stopAuto(); typed = e.target.value.trim(); clearTimeout(tm); tm = setTimeout(() => show(true), 90); });
-  $("#h3-next").addEventListener("click", () => { stopAuto(); at = (at + 1) % LOOKS.length; show(); });
-  $("#h3-dl").addEventListener("click", (e) => {
+  const step = (d) => { stopAuto(); at = (at + d + LOOKS.length) % LOOKS.length; show(); };
+  $("#h3-next").addEventListener("click", () => step(1));
+  $("#h3-prev").addEventListener("click", () => step(-1));
+  // One click, one file: the look as a Word file, slides, a CV, or everything.
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-get]"); if (!b) return;
     stopAuto();
-    const k = LOOKS[at], biz = k.ind[0], s = BIZ[biz] || {};
-    const pack = buildPack(k, IDX, IND[biz] || "", { name: typed || s.name, h: s.tagline, p: s.intro, note: IND[biz] || "" });
-    saveBytes(pack.name, pack.bytes);
-    e.target.textContent = "Downloaded";
-    setTimeout(() => { e.target.textContent = "Download this look"; }, 1800);
+    const k = LOOKS[at], biz = k.ind[0], s = BIZ[biz] || {}, name = typed || s.name;
+    const site = { name, h: s.tagline, p: s.intro, note: IND[biz] || "" };
+    const file = (name || "My look").replace(/[\\/:*?"<>|]+/g, " ").trim();
+    const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    const got = {
+      word: () => [`${file}.docx`, docx(k.V, k.G, site), DOCX, "Word file saved. Open it and start typing: the fonts and colors are already set."],
+      slides: () => [`${file} slides.pptx`, pptx(k.V, k.G, site), "application/vnd.openxmlformats-officedocument.presentationml.presentation", "Slides saved. Open them in PowerPoint, Keynote or Google Slides."],
+      cv: () => [`${file} CV.docx`, cvDocx(k.V, k.G, "classic"), DOCX, "CV saved. Open it in Word or Google Docs and put in your details."],
+      all: () => { const p = buildPack(k, IDX, IND[biz] || "", site); return [p.name, p.bytes, "application/zip", "Saved. Open START HERE.html inside the .zip."]; },
+    }[b.dataset.get]();
+    saveBytes(got[0], got[1], got[2]);
+    $("#h3-got").textContent = got[3];
   });
+  // The "more looks" section below uses the same name.
+  $("#h3-name").addEventListener("input", (e) => { const n = $("#nt-name"); if (n) { n.value = e.target.value; n.dispatchEvent(new Event("input")); } });
   // A little tilt that follows the pointer, so the picture feels like an object.
   if (!still && matchMedia("(hover:hover)").matches) {
     root.addEventListener("pointermove", (e) => {
