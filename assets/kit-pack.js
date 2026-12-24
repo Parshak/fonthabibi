@@ -11,6 +11,9 @@
      Word starter.docx          a document already set up with the kit's
                                 styles (Title, Headings, text, quote);
                                 also opens in Google Docs and Pages
+     PowerPoint slides.pptx     six ready 16:9 slides in the kit's look
+     CV classic.docx / CV sidebar.docx
+                                two CV designs on the kit's Word styles
      kit.css                    CSS variables + base styles
      tailwind-theme.css         the same as a Tailwind v4 @theme block
      design-tokens.json         W3C design tokens (Figma Tokens Studio)
@@ -201,7 +204,7 @@ ${head("Title", "Title", 56, 0, 120, c.head, `<w:spacing w:val="-10"/>`)}
 <w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="360"/></w:pPr><w:rPr><w:color w:val="${c.muted}"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>
 ${head("Heading1", "heading 1", 36, 360, 120, c.head)}
 ${head("Heading2", "heading 2", 28, 280, 80, c.text)}
-${head("Heading3", "heading 3", 24, 240, 60, c.muted)}
+${head("Heading3", "heading 3", 24, 240, 60, c.text)}
 <w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:pBdr><w:left w:val="single" w:sz="24" w:space="12" w:color="${c.accent}"/></w:pBdr><w:spacing w:before="200" w:after="200"/><w:ind w:left="360"/></w:pPr><w:rPr>${rf("majorHAnsi", v.d)}<w:i/><w:color w:val="${c.text}"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Label"><w:name w:val="Label"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="60"/></w:pPr><w:rPr><w:rFonts w:ascii="${x(v.u)}" w:hAnsi="${x(v.u)}" w:cs="${x(v.u)}"/><w:caps/><w:color w:val="${c.accent}"/><w:spacing w:val="20"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="ListBullet"><w:name w:val="List Bullet"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr><w:spacing w:after="80"/></w:pPr></w:style>
@@ -241,8 +244,11 @@ export function docx(v, g, site) {
     p("", `Word shows a stand-in font until the kit's fonts are on your computer. Open START HERE.html in the pack for the three download links, install them, then open this file again.${c.flipped ? " This kit is dark on screen; documents use its light version so they print well." : ""}`),
     p("", "Made with FontHabibi (fonthabibi.pages.dev). Delete this page when you are ready."),
   ].join("");
+  return wordPackage(v, g, c, body);
+}
+function wordPackage(v, g, c, body, margin = 1300) {
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document ${W}>${c.page !== "FFFFFF" ? `<w:background w:color="${c.page}"/>` : ""}<w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+<w:document ${W}>${c.page !== "FFFFFF" ? `<w:background w:color="${c.page}"/>` : ""}<w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${margin}" w:right="${margin}" w:bottom="${margin}" w:left="${margin}" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const settings = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:settings ${W}>${c.page !== "FFFFFF" ? "<w:displayBackgroundShape/>" : ""}<w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
   const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -364,6 +370,8 @@ ${fonts.map((f) => `<a class="btn" href="${specimen(f)}" target="_blank" rel="no
 
 <h2>2. Pick what you are making</h2>
 <div class="card"><b>A Word document</b><p>Open <code>Word starter.docx</code>. Titles, headings, quotes and lists are already styled. Type over the sample text. It also opens in Google Docs (File &gt; Open &gt; Upload) and Apple Pages.</p></div>
+<div class="card"><b>A presentation</b><p>Open <code>PowerPoint slides.pptx</code>: six ready slides (title, section, points, three columns, quote, thank you). Duplicate the ones you need. It also opens in Keynote and Google Slides (File &gt; Import slides).</p></div>
+<div class="card"><b>A CV or resume</b><p>Two designs: <code>CV classic.docx</code> (one column, best for job portals) and <code>CV sidebar.docx</code> (contact and skills in a side column). Type over the sample words, then File &gt; Save as PDF before you send it.</p></div>
 <div class="card"><b>Slides, or your own existing Word file</b><p>Use <code>Word and PowerPoint theme.thmx</code>. In PowerPoint: <b>Design</b> &gt; the arrow beside the themes &gt; <b>Browse for Themes</b> and pick the file. In Word: <b>Design</b> &gt; <b>Themes</b> &gt; <b>Browse for Themes</b> (on a Mac: <b>Browse Themes</b>). It works in Excel too, for charts.</p></div>
 <div class="card"><b>A website with an AI builder</b><p>Open <code>prompt for AI.txt</code>, copy it all and paste it at the top of your prompt in any AI tool.</p></div>
 <div class="card"><b>A website you code yourself</b><p><code>kit.css</code> has the CSS variables and base styles. Using Tailwind v4? Use <code>tailwind-theme.css</code> instead.</p></div>
@@ -392,6 +400,9 @@ export function buildPack(k, idx, label, site) {
     { name: "START HERE.html", data: startHere(v, g, idx, label, folder, c) },
     { name: "Word starter.docx", data: docx(v, g, site) },
     { name: "Word and PowerPoint theme.thmx", data: thmx(v, g) },
+    { name: "PowerPoint slides.pptx", data: pptx(v, g, site) },
+    { name: "CV classic.docx", data: cvDocx(v, g, "classic") },
+    { name: "CV sidebar.docx", data: cvDocx(v, g, "sidebar") },
     { name: "prompt for AI.txt", data: kitPrompt(v, g, idx, label) },
     { name: "kit.css", data: comboCSS(v, g, label, idx) },
     { name: "tailwind-theme.css", data: tailwindTheme(v, g, idx) },
@@ -408,4 +419,154 @@ export function saveBytes(name, bytes, mime = "application/zip") {
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+
+/* ---------- CV designs (.docx) ----------
+   Two layouts on the kit's Word styles: Classic (one column) and
+   Sidebar (a colored side column for contact and skills). Sample
+   words show where everything goes. */
+const run = (text, rpr = "") => `<w:r>${rpr ? `<w:rPr>${rpr}</w:rPr>` : ""}<w:t xml:space="preserve">${x(text)}</w:t></w:r>`;
+const para = (style, runs, ppr = "") => `<w:p>${style || ppr ? `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${ppr}</w:pPr>` : ""}${runs}</w:p>`;
+const CV = {
+  name: "Alex Morgan", role: "Marketing coordinator",
+  contact: ["alex@example.com", "0400 000 000", "Sydney, NSW", "linkedin.com/in/alexmorgan"],
+  profile: "Organised marketing coordinator with five years of experience running campaigns for small and growing businesses. Good with people, numbers and deadlines.",
+  jobs: [
+    ["Marketing coordinator", "Harbour & Co", "2022 to now", ["Plan and run monthly email and social campaigns", "Grew newsletter sign-ups by 40% in one year", "Manage a yearly budget of $60,000"]],
+    ["Marketing assistant", "Northbeam Studio", "2019 to 2022", ["Wrote and scheduled posts for 12 clients", "Built simple reports that clients actually read"]],
+  ],
+  edu: [["Bachelor of Business (Marketing)", "University of Sydney", "2015 to 2018"]],
+  skills: ["Campaign planning", "Email marketing", "Canva and Figma", "Google Analytics", "Copywriting", "Budgeting"],
+  langs: ["English (fluent)", "Nepali (fluent)"],
+};
+export function cvDocx(v, g, layout = "classic") {
+  const c = { ...docColors(g), page: "FFFFFF" }; // CVs are printed and emailed: always a white page
+  const muted = `<w:color w:val="${c.muted}"/>`;
+  const job = ([title, org, when, pts]) =>
+    para("Heading3", run(`${title}, ${org}`), `<w:spacing w:before="200" w:after="20"/>`).replace(`<w:pStyle w:val="Heading3"/>`, `<w:pStyle w:val="Heading3"/>`) +
+    para("", run(when, `${muted}<w:sz w:val="19"/>`), `<w:spacing w:after="60"/>`) +
+    pts.map((t) => para("ListBullet", run(t))).join("");
+  const edu = ([what, where, when]) => para("Heading3", run(what), `<w:spacing w:before="160" w:after="20"/>`) + para("", run(`${where} · ${when}`, muted));
+  if (layout === "classic") {
+    const body = [
+      para("Title", run(CV.name), `<w:spacing w:after="40"/>`),
+      para("Label", run(CV.role)),
+      para("", run(CV.contact.join("   ·   "), muted), `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="10" w:color="${c.accent}"/></w:pBdr><w:spacing w:after="240"/>`),
+      para("Heading2", run("Profile")),
+      para("", run(CV.profile)),
+      para("Heading2", run("Experience")),
+      ...CV.jobs.map(job),
+      para("Heading2", run("Education")),
+      ...CV.edu.map(edu),
+      para("Heading2", run("Skills")),
+      para("", run(CV.skills.join("  ·  "))),
+      para("Heading2", run("Languages")),
+      para("", run(CV.langs.join("  ·  "))),
+    ].join("");
+    return wordPackage(v, g, c, body, 1000);
+  }
+  // Sidebar: one table, two columns, the left one shaded.
+  const cell = (w, fill, inner) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ""}<w:tcMar><w:top w:w="340" w:type="dxa"/><w:left w:w="300" w:type="dxa"/><w:bottom w:w="340" w:type="dxa"/><w:right w:w="300" w:type="dxa"/></w:tcMar></w:tcPr>${inner}</w:tc>`;
+  const side = [
+    para("Heading2", run("Contact"), `<w:spacing w:before="0"/>`),
+    ...CV.contact.map((t) => para("", run(t), `<w:spacing w:after="60"/>`)),
+    para("Heading2", run("Skills")),
+    ...CV.skills.map((t) => para("", run(t), `<w:spacing w:after="60"/>`)),
+    para("Heading2", run("Languages")),
+    ...CV.langs.map((t) => para("", run(t), `<w:spacing w:after="60"/>`)),
+  ].join("");
+  const main = [
+    para("Heading2", run("Profile"), `<w:spacing w:before="0"/>`),
+    para("", run(CV.profile)),
+    para("Heading2", run("Experience")),
+    ...CV.jobs.map(job),
+    para("Heading2", run("Education")),
+    ...CV.edu.map(edu),
+  ].join("");
+  const body = [
+    para("Title", run(CV.name), `<w:spacing w:after="40"/>`),
+    para("Label", run(CV.role), `<w:spacing w:after="280"/>`),
+    `<w:tbl><w:tblPr><w:tblW w:w="9900" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="3300"/><w:gridCol w:w="6600"/></w:tblGrid><w:tr>${cell(3300, c.surface === "FFFFFF" ? "F4F2EE" : c.surface, side)}${cell(6600, "", main)}</w:tr></w:tbl>`,
+    para("", ""),
+  ].join("");
+  return wordPackage(v, g, c, body, 1000);
+}
+
+/* ---------- PowerPoint deck (.pptx) ----------
+   16:9, six ready slides drawn in the kit's own colors (screens can
+   show dark kits as they are), with the kit's theme inside so new
+   slides, charts and tables match too. */
+const EMU = 12700; // per point
+const P_NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const SW = 12192000, SH = 6858000;
+function pptxSlides(v, g, site) {
+  const t = g.tokens;
+  const C = { bg: hex6(t.bgHex), surface: hex6(t.surface), ink: hex6(t.ink), muted: hex6(t.muted), accent: hex6(t.accent), accentInk: hex6(t.accentInk), line: hex6(t.border) };
+  let id = 2;
+  const rect = (xx, yy, w, hh, fill, round = false) => `<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="Shape ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${xx}" y="${yy}"/><a:ext cx="${w}" cy="${hh}"/></a:xfrm><a:prstGeom prst="${round ? "roundRect" : "rect"}"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fill}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`;
+  // text(x, y, w, h, paragraphs) where a paragraph is { t, size, color, font: "mj"|"mn"|name, bold, align, bullet, caps, space }
+  const text = (xx, yy, w, hh, paras, anchor = "t") => `<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="Text ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${xx}" y="${yy}"/><a:ext cx="${w}" cy="${hh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/>${paras.map((q) => {
+    const face = q.font === "mj" ? "+mj-lt" : q.font === "ui" ? x(v.u) : "+mn-lt";
+    const ppr = `<a:pPr algn="${q.align || "l"}"${q.bullet ? ' marL="342900" indent="-342900"' : ""}><a:lnSpc><a:spcPct val="${q.font === "mj" ? 95000 : 115000}"/></a:lnSpc><a:spcAft><a:spcPts val="${(q.space ?? 8) * 100}"/></a:spcAft>${q.bullet ? `<a:buClr><a:srgbClr val="${C.accent}"/></a:buClr><a:buFont typeface="Arial"/><a:buChar char="•"/>` : "<a:buNone/>"}</a:pPr>`;
+    return `<a:p>${ppr}<a:r><a:rPr lang="en-US" sz="${Math.round(q.size * 100)}"${q.bold ? ' b="1"' : ""}${q.caps ? ' cap="all" spc="200"' : ""} dirty="0"><a:solidFill><a:srgbClr val="${q.color}"/></a:solidFill><a:latin typeface="${face}"/></a:rPr><a:t>${x(q.t)}</a:t></a:r></a:p>`;
+  }).join("")}</p:txBody></p:sp>`;
+  const M = 72 * EMU * 1.0; // 1 inch margin
+  const W = SW - 2 * M;
+  const s = site || {};
+  const mj = (tt, size, color = C.ink, extra = {}) => ({ t: tt, size, color, font: "mj", bold: (v.dw || 700) >= 600, ...extra });
+  const mn = (tt, size, color = C.muted, extra = {}) => ({ t: tt, size, color, font: "mn", ...extra });
+  const ui = (tt, size, color = C.accent, extra = {}) => ({ t: tt, size, color, font: "ui", bold: true, caps: true, ...extra });
+  const slides = [];
+  const slide = (bg, shapes) => { slides.push({ bg, shapes }); id = 2; };
+  // 1 title
+  slide(C.bg, () => rect(0, SH - 18 * EMU * 2, SW, 36 * EMU, C.accent) + text(M, 1700000, W * 0.8, 600000, [ui(s.note || "Presentation", 14)]) + text(M, 2150000, W * 0.85, 2200000, [mj(s.name || "Your presentation title", 60)]) + text(M, 4500000, W * 0.7, 800000, [mn(s.h || "A short line that says what this is about", 22)]));
+  // 2 section
+  slide(C.accent, () => text(M, 2300000, W, 500000, [ui("Part one", 14, C.accentInk)]) + text(M, 2800000, W * 0.8, 1600000, [mj("What we do", 54, C.accentInk)]));
+  // 3 content with bullets
+  slide(C.bg, () => text(M, 700000, W, 900000, [mj(s.h || "The main idea, in one line", 36)]) + text(M, 1900000, W * 0.55, 3800000, [
+    mn(s.p || "Explain it in a sentence or two.", 20, C.ink, { space: 16 }),
+    mn("Keep each point short", 20, C.ink, { bullet: true }), mn("One idea per slide", 20, C.ink, { bullet: true }), mn("Big words, few of them", 20, C.ink, { bullet: true }),
+  ]) + rect(M + W * 0.62, 1900000, W * 0.38, 3600000, C.surface, true) + text(M + W * 0.62 + 300000, 2200000, W * 0.38 - 600000, 3000000, [ui("Tip", 12), mn("Drop a photo or chart here. Insert > Pictures.", 16)]));
+  // 4 three columns
+  slide(C.surface, () => text(M, 700000, W, 900000, [mj("Three things to remember", 36)]) + [0, 1, 2].map((i) => {
+    const cw = (W - 2 * 300000) / 3, cx = M + i * (cw + 300000);
+    return rect(cx, 2000000, cw, 3400000, C.bg, true) + text(cx + 280000, 2300000, cw - 560000, 2900000, [mj(String(i + 1).padStart(2, "0"), 40, C.accent), mj(["Clear", "Simple", "Yours"][i], 24, C.ink, { space: 6 }), mn("A short line about this point, two lines at most.", 16)]);
+  }).join(""));
+  // 5 big number / quote
+  slide(C.bg, () => text(M, 1600000, W, 2200000, [mj("“Say the one sentence you want people to remember.”", 44, C.ink, { align: "ctr" })], "ctr") + text(M, 4200000, W, 500000, [ui("Name, role", 14, C.accent, { align: "ctr" })]));
+  // 6 thank you
+  slide(C.ink === C.bg ? C.accent : C.ink, () => text(M, 2200000, W, 1500000, [mj("Thank you", 66, C.bg, { align: "ctr" })], "ctr") + text(M, 3900000, W, 600000, [mn("your@email.com  ·  yourwebsite.com", 20, C.bg, { align: "ctr" })]));
+  return slides.map((sl) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld ${P_NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${sl.bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${sl.shapes()}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`);
+}
+export function pptx(v, g, site) {
+  const slides = pptxSlides(v, g, site);
+  const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const rel = (rels) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.map(([i, type, target]) => `<Relationship Id="${i}" Type="${R}/${type}" Target="${target}"/>`).join("")}</Relationships>`;
+  const emptyTree = `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree>`;
+  const lvl = (face, size) => `<a:lvl1pPr><a:defRPr sz="${size}" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="${face}"/></a:defRPr></a:lvl1pPr>`;
+  const files = [
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/>${slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("")}</Types>` },
+    { name: "_rels/.rels", data: rel([["rId1", "officeDocument", "ppt/presentation.xml"]]) },
+    { name: "ppt/presentation.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation ${P_NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${10 + i}"/>`).join("")}</p:sldIdLst><p:sldSz cx="${SW}" cy="${SH}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>` },
+    { name: "ppt/_rels/presentation.xml.rels", data: rel([["rId1", "slideMaster", "slideMasters/slideMaster1.xml"], ["rId2", "theme", "theme/theme1.xml"], ["rId3", "presProps", "presProps.xml"], ["rId4", "viewProps", "viewProps.xml"], ["rId5", "tableStyles", "tableStyles.xml"], ...slides.map((_, i) => [`rId${10 + i}`, "slide", `slides/slide${i + 1}.xml`])]) },
+    { name: "ppt/presProps.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:presentationPr ${P_NS}/>` },
+    { name: "ppt/viewProps.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:viewPr ${P_NS}><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>` },
+    { name: "ppt/tableStyles.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>` },
+    { name: "ppt/theme/theme1.xml", data: themeXML(v, g) },
+    { name: "ppt/slideMasters/slideMaster1.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldMaster ${P_NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${hex6(g.tokens.bgHex)}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>${emptyTree}</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>${lvl("+mj-lt", 4400)}</p:titleStyle><p:bodyStyle>${lvl("+mn-lt", 2000)}</p:bodyStyle><p:otherStyle>${lvl("+mn-lt", 1800)}</p:otherStyle></p:txStyles></p:sldMaster>` },
+    { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: rel([["rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"], ["rId2", "theme", "../theme/theme1.xml"]]) },
+    { name: "ppt/slideLayouts/slideLayout1.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout ${P_NS} type="blank" preserve="1"><p:cSld name="Blank">${emptyTree}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>` },
+    { name: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", data: rel([["rId1", "slideMaster", "../slideMasters/slideMaster1.xml"]]) },
+    ...slides.flatMap((xml, i) => [
+      { name: `ppt/slides/slide${i + 1}.xml`, data: xml },
+      { name: `ppt/slides/_rels/slide${i + 1}.xml.rels`, data: rel([["rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"]]) },
+    ]),
+  ];
+  return zip(files);
 }

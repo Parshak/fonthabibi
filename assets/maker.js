@@ -95,9 +95,11 @@ function go(n) {
 function renderBiz() {
   $("#biz-grid").innerHTML = Object.keys(BIZ).map((id) => `<button type="button" class="biz" data-biz="${id}" aria-pressed="${S?.biz === id}"><span class="ic" aria-hidden="true">${BIZ[id].icon}</span>${esc(IND[id] || id)}</button>`).join("");
 }
-function pickBiz(id) {
-  const keep = S && S.biz === id;
+function pickBiz(id, opts = {}) {
+  const keep = S && S.biz === id && !opts.kit && !opts.name;
   if (!keep) S = { biz: id, layout: null, kit: 0, c: sampleWords(id), photos: { gallery: [] }, edited: false };
+  if (opts.name) S.c.name = opts.name;
+  if (opts.kit) { const i = kitsFor(id).findIndex((k) => k.id === opts.kit); if (i >= 0) { S.lockKit = i; S.kit = i; } }
   save();
   renderBiz();
   go(2);
@@ -105,9 +107,10 @@ function pickBiz(id) {
 
 /* ---------- step 2 ---------- */
 function designList(more) {
-  if (!more) { designSeed = 1; return PRESETS.map((p, i) => ({ layout: p, kit: i })); }
+  const lock = Number.isInteger(S.lockKit) ? S.lockKit : null;
+  if (!more) { designSeed = 1; return PRESETS.map((p, i) => ({ layout: p, kit: lock ?? i })); }
   const out = [];
-  for (let i = 0; i < 12; i++) { const seed = designSeed++ * 7919 + i; out.push({ layout: randomLayout(seed), kit: 12 + seed }); }
+  for (let i = 0; i < 12; i++) { const seed = designSeed++ * 7919 + i; out.push({ layout: randomLayout(seed), kit: lock ?? 12 + seed }); }
   return out;
 }
 function renderDesigns(more) {
@@ -381,10 +384,14 @@ async function start() {
   S = load();
   if (S && !BIZ[S.biz]) S = null;
   if (S) { S.photos = S.photos || { gallery: [] }; S.photos.gallery = S.photos.gallery || []; }
-  const want = new URLSearchParams(location.search).get("for");
+  const q = new URLSearchParams(location.search);
+  const want = q.get("for");
   renderBiz();
   wire();
-  if (want && BIZ[want] && (!S || S.biz !== want)) pickBiz(want);
+  if (want && BIZ[want] && (!S || S.biz !== want || q.get("kit") || q.get("name"))) {
+    pickBiz(want, { kit: q.get("kit") || "", name: (q.get("name") || "").slice(0, 40) });
+    history.replaceState(null, "", "/make/");
+  }
   else go(S?.layout ? 3 : S?.biz ? 2 : 1);
 }
 start().catch(() => { $("#biz-grid").innerHTML = `<p class="hint">The maker could not load. Check your connection and reload the page.</p>`; });
