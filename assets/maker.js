@@ -1,0 +1,390 @@
+/* ============================================================
+   Website maker (/make/)
+   1 business  2 design  3 words  4 photos  5 put it online
+   - everything happens in the visitor's browser; photos are read
+     from their device, shrunk on a canvas and kept in memory and
+     localStorage only. Nothing is uploaded to FontHabibi.
+   - the finished site is built by site-gen.js and downloaded as a
+     .zip with a "website" folder to drag into Cloudflare, plus a
+     step-by-step guide and a save file to come back later.
+   ============================================================ */
+import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
+import { zip } from "./kit-pack.js?v=20261224a";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts } from "./site-gen.js?v=20261224a";
+import { BIZ } from "./site-content.js?v=20261224a";
+
+/* Payment: put the checkout link here when it is ready (for example a
+   Stripe Payment Link). While it is empty, downloading is free and the
+   page says so. */
+const PAY = { price: "$19", once: "one payment, yours to keep", url: "" };
+/* "We do it for you": price and how to reach us. Both empty = the card
+   says it is not set up yet. */
+const DFY = { price: "", contact: "" };
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const KEY = "fh-maker-v1";
+let IDX, VOICES, GROUNDS, KITS, IND = {};
+let S = null; // the visitor's website
+let designSeed = 1;
+
+/* ---------- saving in the browser ---------- */
+function save() {
+  if (!S) return;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) {
+    // Photos can be too big for the browser's storage: keep the words.
+    try { localStorage.setItem(KEY, JSON.stringify({ ...S, photos: { gallery: [] } })); } catch (e2) { /* storage off */ }
+  }
+}
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* ---------- kits for a business ---------- */
+const kitsFor = (biz) => {
+  const list = KITS.filter((k) => k.ind.includes(biz));
+  return list.length ? list : KITS;
+};
+const kitOf = (s) => { const list = kitsFor(s.biz); return list[((s.kit % list.length) + list.length) % list.length]; };
+const sampleWords = (biz) => {
+  const b = BIZ[biz] || BIZ.portfolio;
+  return {
+    name: b.name, kicker: "", tagline: b.tagline, intro: b.intro, cta: b.cta,
+    servicesTitle: b.servicesTitle, services: b.s.map((x) => [...x]),
+    aboutTitle: b.aboutTitle, about: b.about, facts: b.facts.map((x) => [...x]),
+    galleryTitle: "Gallery", contactTitle: "Get in touch",
+    phone: "0400 000 000", email: "hello@example.com", address: "1 Example Street, Your Suburb", hours: b.hours,
+    instagram: "", facebook: "", tiktok: "",
+  };
+};
+const html = (s, preview, photos) => {
+  const k = kitOf(s);
+  return buildSite({ v: k.V, g: k.G, idx: IDX, layout: s.layout, c: s.c, img: photos || s.photos, preview });
+};
+
+/* ---------- steps ---------- */
+let step = 1;
+function go(n) {
+  n = Number(n);
+  if (n > 1 && !S?.biz) n = 1;
+  if (n > 2 && !S?.layout) n = 2;
+  step = n;
+  $$(".step").forEach((el) => { el.hidden = !el.dataset.step.includes(String(n)); });
+  $$(".panel").forEach((el) => { el.hidden = el.dataset.panel !== String(n); });
+  $$("#steps button").forEach((b) => {
+    const k = Number(b.dataset.go);
+    b.toggleAttribute("aria-current", k === n);
+    if (k === n) b.setAttribute("aria-current", "step");
+    b.classList.toggle("done", k < n);
+    b.disabled = (k > 1 && !S?.biz) || (k > 2 && !S?.layout);
+  });
+  if (n === 2) renderDesigns(false);
+  if (n >= 3) { renderEditor(); refresh(true); }
+  if (n === 5) renderBuy();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ---------- step 1 ---------- */
+function renderBiz() {
+  $("#biz-grid").innerHTML = Object.keys(BIZ).map((id) => `<button type="button" class="biz" data-biz="${id}" aria-pressed="${S?.biz === id}"><span class="ic" aria-hidden="true">${BIZ[id].icon}</span>${esc(IND[id] || id)}</button>`).join("");
+}
+function pickBiz(id) {
+  const keep = S && S.biz === id;
+  if (!keep) S = { biz: id, layout: null, kit: 0, c: sampleWords(id), photos: { gallery: [] }, edited: false };
+  save();
+  renderBiz();
+  go(2);
+}
+
+/* ---------- step 2 ---------- */
+function designList(more) {
+  if (!more) { designSeed = 1; return PRESETS.map((p, i) => ({ layout: p, kit: i })); }
+  const out = [];
+  for (let i = 0; i < 12; i++) { const seed = designSeed++ * 7919 + i; out.push({ layout: randomLayout(seed), kit: 12 + seed }); }
+  return out;
+}
+function renderDesigns(more) {
+  const grid = $("#design-grid");
+  if (!more) grid.innerHTML = "";
+  const list = designList(more);
+  const ks = kitsFor(S.biz);
+  for (const d of list) {
+    const k = ks[d.kit % ks.length];
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "design";
+    el.dataset.layout = JSON.stringify(d.layout);
+    el.dataset.kit = d.kit % ks.length;
+    el.innerHTML = `<div class="thumb"><iframe tabindex="-1" aria-hidden="true" loading="lazy"></iframe></div><div class="lab"><b>${esc(d.layout.name)}</b><span>${esc(k.V.name)} on ${esc(k.G.name)}</span></div>`;
+    grid.appendChild(el);
+    const fr = $("iframe", el);
+    // Show the visitor's own words if they already typed some.
+    fr.srcdoc = buildSite({ v: k.V, g: k.G, idx: IDX, layout: d.layout, c: S.c, img: S.photos, preview: false });
+    fit(el);
+  }
+  $("#count-line").textContent = `There are ${countLayouts().toLocaleString("en-US")} layouts, and each one works with ${kitsFor(S.biz).length} color and font kits picked for ${IND[S.biz] || "your business"}. Keep pressing "Show me 12 more".`;
+}
+const ro = new ResizeObserver((entries) => entries.forEach((e) => scaleThumb(e.target)));
+function scaleThumb(thumb) { const fr = $("iframe", thumb); if (fr) fr.style.transform = `scale(${thumb.clientWidth / 1280})`; }
+function fit(el) { const t = $(".thumb", el); ro.observe(t); scaleThumb(t); }
+
+function pickDesign(btn) {
+  S.layout = JSON.parse(btn.dataset.layout);
+  S.kit = Number(btn.dataset.kit);
+  save();
+  go(3);
+}
+
+/* ---------- step 3: words ---------- */
+const FIELDS = [
+  ["name", "Business name", "As you want it at the top of the page."],
+  ["tagline", "Big headline", "One short line. What should people feel or know first?"],
+  ["intro", "A sentence under it", "What you do, for who, and where.", "area"],
+  ["cta", "Main button", "What should visitors do? For example: Book now, Call us, Get a quote."],
+];
+const CONTACT = [
+  ["phone", "Phone", "The main button and Call button dial this."],
+  ["email", "Email", ""],
+  ["address", "Address", "A Directions button opens this in Maps."],
+  ["hours", "Opening hours", "One line each, like: Mon to Fri: 9 am to 5 pm", "area"],
+  ["instagram", "Instagram link", "Optional"],
+  ["facebook", "Facebook link", "Optional"],
+  ["tiktok", "TikTok link", "Optional"],
+];
+const field = ([k, label, small, kind]) => `<label class="field"><span>${esc(label)}</span>${small ? `<small>${esc(small)}</small>` : ""}${kind === "area" ? `<textarea data-k="${k}" rows="3">${esc(S.c[k] || "")}</textarea>` : `<input data-k="${k}" value="${esc(S.c[k] || "")}" autocomplete="off">`}</label>`;
+function renderWords() {
+  const c = S.c;
+  $("#form-words").innerHTML = `
+    ${FIELDS.map(field).join("")}
+    <div class="group"><h3>${esc("Services, menu or prices")}</h3><p>Name, a short line, and a price if you want one. Leave a row empty to hide it.</p>
+      <label class="field"><span>Heading</span><input data-k="servicesTitle" value="${esc(c.servicesTitle)}"></label>
+      <div id="svc">${c.services.map((s, i) => `<div class="svc-row" data-i="${i}"><input data-s="0" value="${esc(s[0])}" placeholder="Name" aria-label="Service name"><input data-s="1" value="${esc(s[1])}" placeholder="Short line" aria-label="Short description"><input data-s="2" value="${esc(s[2] || "")}" placeholder="Price" aria-label="Price"><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join("")}</div>
+      <button type="button" class="add" id="add-svc">+ Add another</button>
+    </div>
+    <div class="group"><h3>About you</h3><p>A few honest sentences. People like knowing who they are dealing with.</p>
+      <label class="field"><span>Heading</span><input data-k="aboutTitle" value="${esc(c.aboutTitle)}"></label>
+      <label class="field"><span>Your story</span><textarea data-k="about" rows="4">${esc(c.about)}</textarea></label>
+      <label class="field"><span>Three quick facts</span><small>A number and a few words. Leave empty to hide.</small></label>
+      ${[0, 1, 2].map((i) => `<div class="facts-row" data-f="${i}"><input data-fi="0" value="${esc(c.facts[i]?.[0] || "")}" placeholder="12" aria-label="Fact number ${i + 1}"><input data-fi="1" value="${esc(c.facts[i]?.[1] || "")}" placeholder="years open" aria-label="Fact words ${i + 1}"></div>`).join("")}
+    </div>
+    <div class="group"><h3>How to reach you</h3><p>Only what you fill in shows on the website.</p>${CONTACT.map(field).join("")}</div>`;
+}
+function onWords(e) {
+  const t = e.target;
+  if (t.dataset.k) S.c[t.dataset.k] = t.value;
+  const row = t.closest(".svc-row");
+  if (row && t.dataset.s != null) S.c.services[row.dataset.i][t.dataset.s] = t.value;
+  const fr = t.closest(".facts-row");
+  if (fr && t.dataset.fi != null) { const i = fr.dataset.f; S.c.facts[i] = S.c.facts[i] || ["", ""]; S.c.facts[i][t.dataset.fi] = t.value; }
+  S.edited = true;
+  save();
+  refresh();
+}
+
+/* ---------- step 4: photos ---------- */
+async function shrink(file, max = 1800) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
+  if (!bmp) throw new Error("That file is not a photo we can read. Try a JPG or PNG.");
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(bmp.width * s);
+  cv.height = Math.round(bmp.height * s);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.84);
+}
+function renderPhotos() {
+  const p = S.photos;
+  const one = (k, title, sub) => `<label class="drop" data-drop="${k}"><span class="pre" style="${p[k]?.src ? `background-image:url('${p[k].src}')` : ""}">${p[k]?.src ? "" : "📷"}</span><span><b>${title}</b><span>${sub}</span></span>${p[k]?.src ? `<button type="button" class="rm" data-rm-photo="${k}">Remove</button>` : ""}<input type="file" accept="image/*" hidden data-file="${k}"></label>`;
+  $("#form-photos").innerHTML = `
+    ${one("hero", "Main photo", "The big one at the top. Your place, your work or you.")}
+    ${one("about", "About photo", "You, your team or your shop.")}
+    <label class="drop" data-drop="gallery"><span class="pre">🖼️</span><span><b>More photos</b><span>Up to 12, for the gallery. Pick several at once.</span></span><input type="file" accept="image/*" multiple hidden data-file="gallery"></label>
+    <div class="thumbs">${(p.gallery || []).map((g, i) => `<div style="background-image:url('${g.src}')"><button type="button" data-rm-gal="${i}" aria-label="Remove photo ${i + 1}">×</button></div>`).join("")}</div>`;
+}
+async function addPhotos(k, files) {
+  try {
+    if (k === "gallery") {
+      const room = 12 - (S.photos.gallery || []).length;
+      for (const f of [...files].slice(0, room)) S.photos.gallery.push({ src: await shrink(f, 1400) });
+      if (files.length > room) toast("The gallery holds 12 photos.");
+    } else if (files[0]) S.photos[k] = { src: await shrink(files[0]) };
+  } catch (err) { toast(err.message); }
+  save();
+  renderPhotos();
+  refresh();
+}
+
+/* ---------- preview ---------- */
+let pvTimer;
+function refresh(now) {
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => {
+    const fr = $("#pv");
+    let y = 0;
+    try { y = fr.contentWindow?.scrollY || 0; } catch (e) { /* not ready */ }
+    fr.onload = () => { try { fr.contentWindow.scrollTo(0, y); } catch (e) { /* fine */ } };
+    fr.srcdoc = html(S, true);
+    const k = kitOf(S);
+    $("#kit-name").textContent = `${k.V.name} on ${k.G.name}`;
+  }, now ? 0 : 280);
+}
+function renderParts() {
+  $("#parts-list").innerHTML = Object.entries(PARTS).map(([part, list]) => `<label>${esc(PART_LABEL[part])}<select data-part="${part}">${list.map(([id, label]) => `<option value="${id}"${S.layout[part] === id ? " selected" : ""}>${esc(label)}</option>`).join("")}</select></label>`).join("") + `<button type="button" class="btn-2 shuffle" id="shuffle">Surprise me</button>`;
+}
+function renderEditor() { renderWords(); renderPhotos(); renderParts(); renderGolive(); }
+
+/* ---------- step 5 ---------- */
+function renderBuy() {
+  const free = !PAY.url;
+  $("#buy").innerHTML = `
+    <div class="price">${PAY.price}</div><p>${PAY.once}. No subscription, no monthly fee.</p>
+    <ul><li>Your finished website, ready to put online</li><li>Works on phones, tablets and computers</li><li>Easy steps to make it live for free on Cloudflare</li><li>Change it any time with your save file</li></ul>
+    <button type="button" class="btn-1 btn-big" id="download">${free ? "Download my website" : `Pay ${PAY.price} and download`}</button>
+    ${free ? `<p class="note">Preview: payment is not switched on yet, so downloading is free while we test.</p>` : ""}`;
+}
+const GOLIVE = [
+  ["Open the download", "Double-click the .zip file. Inside you will find a folder called <b>website</b>, a guide, and your save file."],
+  ["Make a free Cloudflare account", `Go to <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com/sign-up</a>. It is free, and you do not need a card.`],
+  ["Upload your website", "In Cloudflare, open <b>Workers &amp; Pages</b>, then <b>Create application</b>. Choose <b>Drag and drop your files</b> and press <b>Get started</b>. Type a project name, for example your business name. Drag the <b>website</b> folder into the box and press <b>Deploy site</b>."],
+  ["It is live", "Your website is now online at <b>your-project-name.pages.dev</b>. Open it on your phone and send the link to a friend."],
+  ["Use your own name <span class=\"opt\">optional</span>", "Want <b>yourbusiness.com</b>? In Cloudflare, open <b>Domain Registration</b> and <b>Register Domains</b>, and buy the name you want (a .com is usually around US$10 a year). Then open your project, go to <b>Custom domains</b>, and add it."],
+  ["Change it later", "Come back to FontHabibi, press <b>Make a website</b> and open your save file. Change anything, download again, then in your Cloudflare project press <b>Create new deployment</b> and drag the new <b>website</b> folder in."],
+];
+const OTHER = [
+  ["Netlify Drop (also free)", `Open <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> and drag the <b>website</b> folder onto the page. Make a free account when it asks, so your site stays online.`],
+  ["GitHub Pages (free, a few more steps)", `Make a free GitHub account, create a new repository, press <b>uploading an existing file</b> and drag in everything inside the <b>website</b> folder. Then open <b>Settings</b>, <b>Pages</b>, pick the <b>main</b> branch and save.`],
+  ["You already pay for web hosting", `Log in to your hosting (cPanel, Hostinger, GoDaddy and so on), open <b>File Manager</b>, go into <b>public_html</b> and upload everything inside the <b>website</b> folder.`],
+];
+function renderGolive() {
+  $("#golive").innerHTML = GOLIVE.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join("");
+  $("#golive").insertAdjacentHTML("afterend", document.querySelector(".other") ? "" : `
+    <details class="other"><summary>Other ways to put it online</summary><dl>${OTHER.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl></details>
+    <div class="dfy"><b class="t">Rather we do it for you?</b><p>We put your website online, connect your own web address and send you the link. You just send us your save file.</p>
+    ${DFY.contact ? `<a class="btn-1" href="${esc(DFY.contact)}" target="_blank" rel="noopener">Ask us to do it${DFY.price ? ` · ${esc(DFY.price)}` : ""}</a>` : `<p class="note">Preview: the price and contact for this are not set yet.</p>`}</div>`);
+}
+
+const slugName = (s) => (String(s || "my-website").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-website").slice(0, 40);
+function dataURLBytes(d) {
+  const b = atob(d.split(",")[1]);
+  const out = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+  return out;
+}
+function guideHTML(name, folder) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Put ${esc(name)} online</title>
+<style>body{font:18px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;color:#231710;background:#FFF9EC;margin:0}main{max-width:760px;margin:0 auto;padding:44px 22px 80px}h1{font-size:36px;line-height:1.15;margin:0 0 10px}p.l{color:#5E5249}ol{list-style:none;counter-reset:g;padding:0;display:grid;gap:12px;margin-top:26px}li{counter-increment:g;position:relative;background:#fff;border:1px solid #E9E1D6;border-radius:16px;padding:16px 18px 16px 64px}li::before{content:counter(g);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:50%;background:#FFC72C;display:grid;place-items:center;font-weight:800}li b:first-child{display:block;font-size:19px}a{color:#1D4ED8}.opt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#786C62;margin-left:6px}.box{background:#E3F7EA;border:1px solid #BCE6CC;border-radius:14px;padding:14px 16px;margin-top:22px}</style></head>
+<body><main><h1>Put ${esc(name)} online</h1><p class="l">About 10 minutes. Free. No coding.</p>
+<div class="box">The folder to upload is called <b>website</b>. Open it to see your site: double-click <b>index.html</b> inside it.</div>
+<ol>${GOLIVE.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join("")}</ol>
+<p class="l" style="margin-top:28px">Keep <b>${esc(folder)}.fonthabibi.json</b>. It is your save file: open it on FontHabibi to change your website later.</p>
+<p class="l">Made with <a href="https://fonthabibi.pages.dev/make/">FontHabibi</a>.</p></main></body></html>`;
+}
+function exportZip() {
+  const folder = slugName(S.c.name);
+  const files = [];
+  const photos = { gallery: [] };
+  const put = (path, d) => files.push({ name: `${folder}/website/${path}`, data: dataURLBytes(d) });
+  if (S.photos.hero?.src) { put("images/main.jpg", S.photos.hero.src); photos.hero = { src: "images/main.jpg" }; }
+  if (S.photos.about?.src) { put("images/about.jpg", S.photos.about.src); photos.about = { src: "images/about.jpg" }; }
+  (S.photos.gallery || []).forEach((g, i) => { const p = `images/photo-${i + 1}.jpg`; put(p, g.src); photos.gallery.push({ src: p, alt: `${S.c.name} photo ${i + 1}` }); });
+  files.unshift({ name: `${folder}/website/index.html`, data: html(S, false, photos) });
+  files.push({ name: `${folder}/PUT IT ONLINE (start here).html`, data: guideHTML(S.c.name, folder) });
+  files.push({ name: `${folder}/${folder}.fonthabibi.json`, data: JSON.stringify({ fonthabibi: 1, ...S }) });
+  const bytes = zip(files);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+  a.download = `${folder}.zip`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function saveFile() {
+  const folder = slugName(S.c.name);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ fonthabibi: 1, ...S })], { type: "application/json" }));
+  a.download = `${folder}.fonthabibi.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function openFile(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d.fonthabibi || !d.biz || !d.c) throw new Error();
+    delete d.fonthabibi;
+    S = { photos: { gallery: [] }, kit: 0, ...d };
+    S.photos.gallery = S.photos.gallery || [];
+    save();
+    renderBiz();
+    go(S.layout ? 3 : 2);
+    toast("Your website is open. Carry on where you left off.");
+  } catch (e) { toast("That does not look like a FontHabibi save file."); }
+}
+
+/* ---------- events ---------- */
+function wire() {
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g && !g.disabled) { go(g.dataset.go); return; }
+    const b = e.target.closest("[data-biz]");
+    if (b) { pickBiz(b.dataset.biz); return; }
+    const d = e.target.closest(".design");
+    if (d) { pickDesign(d); return; }
+    if (e.target.id === "more-designs") { renderDesigns(true); return; }
+    if (e.target.id === "add-svc") { S.c.services.push(["", "", ""]); renderWords(); save(); refresh(); return; }
+    const rm = e.target.closest("[data-rm]");
+    if (rm) { S.c.services.splice(Number(rm.dataset.rm), 1); renderWords(); save(); refresh(); return; }
+    const rp = e.target.closest("[data-rm-photo]");
+    if (rp) { e.preventDefault(); delete S.photos[rp.dataset.rmPhoto]; save(); renderPhotos(); refresh(); return; }
+    const rg = e.target.closest("[data-rm-gal]");
+    if (rg) { S.photos.gallery.splice(Number(rg.dataset.rmGal), 1); save(); renderPhotos(); refresh(); return; }
+    const sz = e.target.closest("[data-size]");
+    if (sz) { $$("[data-size]").forEach((x) => x.setAttribute("aria-pressed", x === sz)); $("#pv-frame").classList.toggle("phone", sz.dataset.size === "phone"); return; }
+    if (e.target.id === "kit-prev" || e.target.id === "kit-next") { S.kit += e.target.id === "kit-next" ? 1 : -1; save(); refresh(true); return; }
+    if (e.target.id === "shuffle") { S.layout = randomLayout(Date.now() % 100000); save(); renderParts(); refresh(true); return; }
+    if (e.target.id === "download") {
+      if (PAY.url) { window.open(PAY.url, "_blank", "noopener"); return; }
+      exportZip(); flash(e.target, "Downloaded"); toast("Downloaded. Open the .zip and follow the steps below."); return;
+    }
+    if (e.target.id === "save-file") { saveFile(); toast("Saved. Keep the file somewhere safe."); return; }
+    if (e.target.id === "open-saved") { $("#open-file").click(); }
+  });
+  document.addEventListener("input", (e) => { if (e.target.closest("#form-words")) onWords(e); });
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest("[data-part]");
+    if (sel) { S.layout = { ...S.layout, [sel.dataset.part]: sel.value, name: "My design" }; save(); refresh(true); return; }
+    const f = e.target.closest("[data-file]");
+    if (f) { addPhotos(f.dataset.file, f.files); f.value = ""; return; }
+    if (e.target.id === "open-file" && e.target.files[0]) openFile(e.target.files[0]);
+  });
+  // Drag and drop photos onto the boxes.
+  document.addEventListener("dragover", (e) => { const z = e.target.closest("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("over"); } });
+  document.addEventListener("dragleave", (e) => { const z = e.target.closest("[data-drop]"); if (z) z.classList.remove("over"); });
+  document.addEventListener("drop", (e) => { const z = e.target.closest("[data-drop]"); if (z) { e.preventDefault(); z.classList.remove("over"); addPhotos(z.dataset.drop, e.dataTransfer.files); } });
+}
+
+/* ---------- start ---------- */
+async function start() {
+  const [meta, fonts, voices, grounds, kits] = await Promise.all(["meta", "fonts", "voices", "grounds", "kits"].map(loadData));
+  IND = Object.fromEntries(meta.industries.map((i) => [i.id, i.label]));
+  IDX = new Map(fonts.fonts.map((f) => [f.n, f]));
+  VOICES = new Map(voices.voices.map((v) => [v.id, v]));
+  GROUNDS = new Map(grounds.grounds.map((g) => [g.id, g]));
+  KITS = kits.kits.map((k) => ({ ...k, V: VOICES.get(k.v), G: GROUNDS.get(k.g) })).filter((k) => k.V && k.G);
+  S = load();
+  if (S && !BIZ[S.biz]) S = null;
+  if (S) { S.photos = S.photos || { gallery: [] }; S.photos.gallery = S.photos.gallery || []; }
+  const want = new URLSearchParams(location.search).get("for");
+  renderBiz();
+  wire();
+  if (want && BIZ[want] && (!S || S.biz !== want)) pickBiz(want);
+  else go(S?.layout ? 3 : S?.biz ? 2 : 1);
+}
+start().catch(() => { $("#biz-grid").innerHTML = `<p class="hint">The maker could not load. Check your connection and reload the page.</p>`; });
