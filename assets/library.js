@@ -19,7 +19,8 @@
 import {
   loadData, esc, fmt, cssStack, useFont, nearestWeight, familyParam, gfURL,
   isRTL, SAMPLES, voiceCSS, groundCSS, comboCSS, kitPrompt, copyText, flash,
-} from "./fh-core.js?v=20261005h";
+} from "./fh-core.js?v=20261224a";
+import { buildPack, saveBytes } from "./kit-pack.js?v=20261224a";
 
 const $ = (s, el = document) => el.querySelector(s);
 const TABS = ["kits", "voices", "grounds", "fonts"];
@@ -475,6 +476,7 @@ function kitCard(k) {
     <div class="acts">
       <button class="act primary" type="button" data-act="kit-ai" data-id="${esc(k.id)}">Copy for AI</button>
       <button class="act" type="button" data-act="kit-css" data-id="${esc(k.id)}">Copy CSS</button>
+      <button class="act dl" type="button" data-act="kit-pack" data-id="${esc(k.id)}" title="Word, PowerPoint, Google Docs, CSS, Tailwind, Figma and the AI prompt in one .zip">Download</button>
       <a class="act" href="${esc(mixerURL(v, g, k.media[0]))}">Customize</a>
     </div>`;
   el._fonts = [[Df, [dw]], [Bf, [400]], [Uf, [400, 700]]];
@@ -734,6 +736,15 @@ function bind() {
     if (!b) return;
     const act = b.dataset.act;
     if (act === "pair") { switchTab("voices", { font: b.dataset.font }); return; }
+    if (act === "kit-pack") {
+      const k = KIDX.get(b.dataset.id);
+      const ind = pickedIndustry(k.ind);
+      const pack = buildPack(k, IDX, IND[ind] || "", SITE[ind] || SITE._);
+      saveBytes(pack.name, pack.bytes);
+      flash(b, "Downloaded");
+      toast("Kit downloaded. Open START HERE.html inside the .zip.");
+      return;
+    }
     let text = "";
     let said = "CSS copied. Paste it into your stylesheet.";
     if (act === "kit-ai" || act === "kit-css") {
