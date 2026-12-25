@@ -6,7 +6,7 @@
    own fonts; nothing is uploaded.
    ============================================================ */
 import { esc, useFont, cssStack, nearestWeight } from "./fh-core.js?v=20261224a";
-import { saveBytes } from "./kit-pack.js?v=20261224a";
+import { saveBytes } from "./kit-pack.js?v=20261225e";
 
 const DPI = 300, S = DPI / 25.4;                       // pixels per millimetre
 const US = /^en-(US|CA)|^es-(US|MX)/i.test(navigator.language || "");

@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600&family=Karla:wght@400&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@700&family=Inter:wght@400&family=JetBrains+Mono:wght@400;700&family=Caveat:wght@600&family=Work+Sans:wght@400&family=Abril+Fatface&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/tool.css?v=20261224a">
 <link rel="stylesheet" href="/assets/name-try.css?v=20261224a">
-<link rel="stylesheet" href="/assets/home3d.css?v=20261225d">
+<link rel="stylesheet" href="/assets/home3d.css?v=20261225e">
 <link rel="preload" as="image" href="/assets/3d/shop.webp?v=20261224a">
 <script src="/assets/look.js?v=20261224a"></script>
 <script src="/assets/support.js?v=20261224a"></script>
@@ -215,7 +215,7 @@ h2{font-size:clamp(27px,3.1vw,40px);line-height:1.06}
       <h2>3. Choose what to make</h2>
       <div class="mk-grid">
         <a class="mk" id="h3-make" data-tile="make" href="/make/"><span class="mk-art a-site" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mk-name">Website</span><span class="mk-d">Your own site, ready to put online in about 10 minutes.</span></a>
-        <button type="button" class="mk" data-tile="cv" data-get="cv"><span class="mk-art a-cv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mk-name">CV</span><span class="mk-d">A clean CV in this look. Opens in Word or Google Docs.</span></button>
+        <button type="button" class="mk" data-tile="cv" data-cv><span class="mk-art a-cv" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mk-name">CV</span><span class="mk-d">Type your details, see your CV, save it for Word or as a PDF.</span></button>
         <button type="button" class="mk" data-tile="word" data-get="word"><span class="mk-art a-doc" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mk-name">Word document</span><span class="mk-d">Letters and reports with the fonts and colors already set.</span></button>
         <button type="button" class="mk" data-tile="slides" data-get="slides"><span class="mk-art a-slides" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mk-name">Presentation</span><span class="mk-d">Six ready slides for PowerPoint, Keynote or Google Slides.</span></button>
         <button type="button" class="mk" data-tile="card" data-print="card"><span class="mk-art a-card" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mk-name">Business card</span><span class="mk-d">Write your details, save a print-ready PDF. Front and back.</span></button>
@@ -224,7 +224,17 @@ h2{font-size:clamp(27px,3.1vw,40px);line-height:1.06}
         <button type="button" class="mk" data-tile="ai" data-copy="ai"><span class="mk-art a-ai" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mk-name">Look for my app or AI</span><span class="mk-d">Copy this look as one message for ChatGPT, Claude or any AI builder.</span></button>
       </div>
       <p class="h3-got" id="h3-got" aria-live="polite"></p>
-      <p class="h3-all"><button type="button" class="btn line" data-get="all">Or take everything in one .zip</button> <span>Greeting cards and invitations in 3D are coming next.</span></p>
+      <p class="h3-all"><button type="button" class="btn line" data-get="all">Or take everything in one .zip</button></p>
+      <div class="h3-cards" id="cards">
+        <h2 class="mk-h">3D cards and invitations <span class="soon">Coming soon</span></h2>
+        <p class="mk-sub">Built in 3D with your own name inside. Birthday, Christmas, thank you, wedding and party invitations.</p>
+        <div class="cd-grid">
+          <figure><img src="/assets/cards/christmas.webp" alt="Christmas card: a snow globe on a beach, made in 3D" loading="lazy" width="720" height="900"><figcaption>Christmas</figcaption></figure>
+          <figure><img src="/assets/cards/birthday.webp" alt="Birthday card: a cake built from the letters of a name, made in 3D" loading="lazy" width="720" height="900"><figcaption>Birthday</figcaption></figure>
+          <figure><img src="/assets/cards/thankyou.webp" alt="Thank you card: a paper pop-up lighthouse, made in 3D" loading="lazy" width="720" height="900"><figcaption>Thank you</figcaption></figure>
+          <figure><img src="/assets/cards/invitation.webp" alt="Invitation: a pop-up garden with two names standing at the front, made in 3D" loading="lazy" width="720" height="900"><figcaption>Invitation</figcaption></figure>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -388,7 +398,7 @@ Use only these fonts and colors for everything you build.
   </div>
 </footer>
 
-<script type="module" src="/assets/home3d.js?v=20261225d"></script>
+<script type="module" src="/assets/home3d.js?v=20261225e"></script>
 <script type="module" src="/assets/name-try.js?v=20261224a"></script>
 <script>
 /* ============================================================

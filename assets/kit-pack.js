@@ -429,63 +429,50 @@ const run = (text, rpr = "") => `<w:r>${rpr ? `<w:rPr>${rpr}</w:rPr>` : ""}<w:t 
 const para = (style, runs, ppr = "") => `<w:p>${style || ppr ? `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ""}${ppr}</w:pPr>` : ""}${runs}</w:p>`;
 const CV = {
   name: "Alex Morgan", role: "Marketing coordinator",
-  contact: ["alex@example.com", "0400 000 000", "Sydney, NSW", "linkedin.com/in/alexmorgan"],
+  contact: ["alex@example.com", "+1 555 010 0199", "Your city", "linkedin.com/in/alexmorgan"],
   profile: "Organised marketing coordinator with five years of experience running campaigns for small and growing businesses. Good with people, numbers and deadlines.",
   jobs: [
     ["Marketing coordinator", "Harbour & Co", "2022 to now", ["Plan and run monthly email and social campaigns", "Grew newsletter sign-ups by 40% in one year", "Manage a yearly budget of $60,000"]],
     ["Marketing assistant", "Northbeam Studio", "2019 to 2022", ["Wrote and scheduled posts for 12 clients", "Built simple reports that clients actually read"]],
   ],
-  edu: [["Bachelor of Business (Marketing)", "University of Sydney", "2015 to 2018"]],
+  edu: [["Bachelor of Business (Marketing)", "City University", "2015 to 2018"]],
   skills: ["Campaign planning", "Email marketing", "Canva and Figma", "Google Analytics", "Copywriting", "Budgeting"],
-  langs: ["English (fluent)", "Nepali (fluent)"],
+  langs: ["English (fluent)", "Spanish (good)"],
 };
-export function cvDocx(v, g, layout = "classic") {
+export const CV_SAMPLE = CV;
+export function cvDocx(v, g, layout = "classic", data = null) {
+  const D = data || CV;
   const c = { ...docColors(g), page: "FFFFFF" }; // CVs are printed and emailed: always a white page
   const muted = `<w:color w:val="${c.muted}"/>`;
   const job = ([title, org, when, pts]) =>
-    para("Heading3", run(`${title}, ${org}`), `<w:spacing w:before="200" w:after="20"/>`).replace(`<w:pStyle w:val="Heading3"/>`, `<w:pStyle w:val="Heading3"/>`) +
-    para("", run(when, `${muted}<w:sz w:val="19"/>`), `<w:spacing w:after="60"/>`) +
-    pts.map((t) => para("ListBullet", run(t))).join("");
-  const edu = ([what, where, when]) => para("Heading3", run(what), `<w:spacing w:before="160" w:after="20"/>`) + para("", run(`${where} · ${when}`, muted));
+    para("Heading3", run([title, org].filter(Boolean).join(", ")), `<w:spacing w:before="200" w:after="20"/>`) +
+    (when ? para("", run(when, `${muted}<w:sz w:val="19"/>`), `<w:spacing w:after="60"/>`) : "") +
+    (pts || []).map((t) => para("ListBullet", run(t))).join("");
+  const edu = ([what, where, when]) => para("Heading3", run(what), `<w:spacing w:before="160" w:after="20"/>`) + ([where, when].some(Boolean) ? para("", run([where, when].filter(Boolean).join(" · "), muted)) : "");
+  // A section with nothing in it is left out, heading and all.
+  const sec = (title, inner, first) => (inner.length ? [para("Heading2", run(title), first ? `<w:spacing w:before="0"/>` : ""), ...inner] : []);
+  const contact = (D.contact || []).filter(Boolean), skills = (D.skills || []).filter(Boolean), langs = (D.langs || []).filter(Boolean);
+  const jobs = (D.jobs || []).map(job), edus = (D.edu || []).map(edu);
+  const head = [para("Title", run(D.name || "Your name"), `<w:spacing w:after="40"/>`), ...(D.role ? [para("Label", run(D.role), layout === "classic" ? "" : `<w:spacing w:after="280"/>`)] : [])];
   if (layout === "classic") {
     const body = [
-      para("Title", run(CV.name), `<w:spacing w:after="40"/>`),
-      para("Label", run(CV.role)),
-      para("", run(CV.contact.join("   ·   "), muted), `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="10" w:color="${c.accent}"/></w:pBdr><w:spacing w:after="240"/>`),
-      para("Heading2", run("Profile")),
-      para("", run(CV.profile)),
-      para("Heading2", run("Experience")),
-      ...CV.jobs.map(job),
-      para("Heading2", run("Education")),
-      ...CV.edu.map(edu),
-      para("Heading2", run("Skills")),
-      para("", run(CV.skills.join("  ·  "))),
-      para("Heading2", run("Languages")),
-      para("", run(CV.langs.join("  ·  "))),
+      ...head,
+      para("", run(contact.join("   ·   "), muted), `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="10" w:color="${c.accent}"/></w:pBdr><w:spacing w:after="240"/>`),
+      ...sec("Profile", D.profile ? [para("", run(D.profile))] : []),
+      ...sec("Experience", jobs),
+      ...sec("Education", edus),
+      ...sec("Skills", skills.length ? [para("", run(skills.join("  ·  ")))] : []),
+      ...sec("Languages", langs.length ? [para("", run(langs.join("  ·  ")))] : []),
     ].join("");
     return wordPackage(v, g, c, body, 1000);
   }
   // Sidebar: one table, two columns, the left one shaded.
   const cell = (w, fill, inner) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ""}<w:tcMar><w:top w:w="340" w:type="dxa"/><w:left w:w="300" w:type="dxa"/><w:bottom w:w="340" w:type="dxa"/><w:right w:w="300" w:type="dxa"/></w:tcMar></w:tcPr>${inner}</w:tc>`;
-  const side = [
-    para("Heading2", run("Contact"), `<w:spacing w:before="0"/>`),
-    ...CV.contact.map((t) => para("", run(t), `<w:spacing w:after="60"/>`)),
-    para("Heading2", run("Skills")),
-    ...CV.skills.map((t) => para("", run(t), `<w:spacing w:after="60"/>`)),
-    para("Heading2", run("Languages")),
-    ...CV.langs.map((t) => para("", run(t), `<w:spacing w:after="60"/>`)),
-  ].join("");
-  const main = [
-    para("Heading2", run("Profile"), `<w:spacing w:before="0"/>`),
-    para("", run(CV.profile)),
-    para("Heading2", run("Experience")),
-    ...CV.jobs.map(job),
-    para("Heading2", run("Education")),
-    ...CV.edu.map(edu),
-  ].join("");
+  const line = (t) => para("", run(t), `<w:spacing w:after="60"/>`);
+  const side = [...sec("Contact", contact.map(line), true), ...sec("Skills", skills.map(line), !contact.length), ...sec("Languages", langs.map(line), !contact.length && !skills.length)].join("") || para("", "");
+  const main = [...sec("Profile", D.profile ? [para("", run(D.profile))] : [], true), ...sec("Experience", jobs, !D.profile), ...sec("Education", edus, !D.profile && !jobs.length)].join("") || para("", "");
   const body = [
-    para("Title", run(CV.name), `<w:spacing w:after="40"/>`),
-    para("Label", run(CV.role), `<w:spacing w:after="280"/>`),
+    ...head,
     `<w:tbl><w:tblPr><w:tblW w:w="9900" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="3300"/><w:gridCol w:w="6600"/></w:tblGrid><w:tr>${cell(3300, c.surface === "FFFFFF" ? "F4F2EE" : c.surface, side)}${cell(6600, "", main)}</w:tr></w:tbl>`,
     para("", ""),
   ].join("");

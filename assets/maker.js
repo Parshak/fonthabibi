@@ -9,7 +9,7 @@
      step-by-step guide and a save file to come back later.
    ============================================================ */
 import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
-import { zip } from "./kit-pack.js?v=20261224a";
+import { zip } from "./kit-pack.js?v=20261225e";
 import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts } from "./site-gen.js?v=20261224a";
 import { BIZ } from "./site-content.js?v=20261224a";
 

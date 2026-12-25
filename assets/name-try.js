@@ -6,7 +6,7 @@
    downloaded as a kit pack or turned into a website.
    ============================================================ */
 import { loadData, esc, useFont, cssStack, nearestWeight } from "./fh-core.js?v=20261224a";
-import { buildPack, saveBytes } from "./kit-pack.js?v=20261224a";
+import { buildPack, saveBytes } from "./kit-pack.js?v=20261225e";
 import { BIZ } from "./site-content.js?v=20261224a";
 
 const $ = (s, el = document) => el.querySelector(s);

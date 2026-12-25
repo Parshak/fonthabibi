@@ -6,9 +6,10 @@
    them change the look, download it, or turn it into a website.
    ============================================================ */
 import { loadData, esc, useFont, cssStack, nearestWeight, kitPrompt, copyText } from "./fh-core.js?v=20261224a";
-import { buildPack, saveBytes, docx, pptx, cvDocx } from "./kit-pack.js?v=20261224a";
+import { buildPack, saveBytes, docx, pptx } from "./kit-pack.js?v=20261225e";
+import { openCV } from "./cv-kit.js?v=20261225e";
 import { BIZ } from "./site-content.js?v=20261224a";
-import { openPrint } from "./print-kit.js?v=20261225d";
+import { openPrint } from "./print-kit.js?v=20261225e";
 
 const $ = (s, el = document) => el.querySelector(s);
 const root = $("#h3");
@@ -158,7 +159,6 @@ async function start() {
     const got = {
       word: () => [`${file}.docx`, docx(k.V, k.G, site), DOCX, "Word file saved. Open it and start typing: the fonts and colors are already set."],
       slides: () => [`${file} slides.pptx`, pptx(k.V, k.G, site), "application/vnd.openxmlformats-officedocument.presentationml.presentation", "Slides saved. Open them in PowerPoint, Keynote or Google Slides."],
-      cv: () => [`${file} CV.docx`, cvDocx(k.V, k.G, "classic"), DOCX, "CV saved. Open it in Word or Google Docs and put in your details."],
       all: () => { const p = buildPack(k, IDX, IND[biz] || "", site); return [p.name, p.bytes, "application/zip", "Saved. Open START HERE.html inside the .zip."]; },
     }[b.dataset.get]();
     saveBytes(got[0], got[1], got[2]);
@@ -176,6 +176,12 @@ async function start() {
   const want = new URLSearchParams(location.search).get("make");
   const tileEl = want && $(`[data-tile="${CSS.escape(want)}"]`);
   if (tileEl) { stopAuto(); tileEl.classList.add("on"); tileEl.scrollIntoView({ block: "center" }); }
+  // CV: a window to type your details, with the CV beside it.
+  root.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-cv]")) return;
+    stopAuto();
+    openCV(LOOKS[at], IDX, { name: typed, typed: !!typed });
+  });
   // Print files: a small window to write your own words, then a PDF.
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-print]"); if (!b) return;
