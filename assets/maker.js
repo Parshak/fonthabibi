@@ -10,7 +10,7 @@
    ============================================================ */
 import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, designFor } from "./site-gen.js?v=20261225j";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225k";
 import { BIZ } from "./site-content.js?v=20261225g";
 
 /* Payment: put the checkout link here when it is ready (for example a
@@ -70,10 +70,10 @@ const sampleWords = (biz) => {
 };
 // The 3D scene for a kind of business: its picture files and where the blank sign sits.
 const SCENE = {};
-const sceneOf = (biz, base) => { const tag = sceneFor(biz); return SCENE[tag] ? { meta: SCENE[tag], base: base || `/assets/3d/${tag}` } : null; };
-const html = (s, preview, photos, sceneBase) => {
+const sceneOf = (biz, base, wbase) => { const tag = sceneFor(biz); return SCENE[tag] ? { meta: SCENE[tag], base: base || `/assets/3d/${tag}`, world: SCENE["w-" + tag] ? { meta: SCENE["w-" + tag], base: wbase || `/assets/3d/w-${tag}` } : null } : null; };
+const html = (s, preview, photos, sceneBase, worldBase) => {
   const k = kitOf(s);
-  return buildSite({ v: k.V, g: k.G, idx: IDX, layout: s.layout, c: s.c, img: photos || s.photos, preview, scene: sceneOf(s.biz, sceneBase) });
+  return buildSite({ v: k.V, g: k.G, idx: IDX, layout: s.layout, c: s.c, img: photos || s.photos, preview, scene: sceneOf(s.biz, sceneBase, worldBase) });
 };
 
 /* ---------- steps ---------- */
@@ -323,14 +323,19 @@ async function exportZip() {
   if (S.photos.about?.src) { put("images/about.jpg", S.photos.about.src); photos.about = { src: "images/about.jpg" }; }
   (S.photos.gallery || []).forEach((g, i) => { const p = `images/photo-${i + 1}.jpg`; put(p, g.src); photos.gallery.push({ src: p, alt: `${S.c.name} photo ${i + 1}` }); });
   // The 3D scene travels with the site as seven small pictures.
-  let sceneBase = null;
-  if (S.layout.hero === "scene" && sceneOf(S.biz)) {
+  let sceneBase = null, worldBase = null;
+  if (S.layout.hero === "scene" && S.layout.scene === "world" && sceneOf(S.biz)?.world) {
+    const tag = sceneFor(S.biz), fs = worldFiles(tag);
+    const got = await Promise.all(fs.map((f) => fetch(`/assets/3d/${f}`).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })));
+    fs.forEach((f, i) => files.push({ name: `${folder}/website/images/${f.replace("w-" + tag, "street")}`, data: new Uint8Array(got[i]) }));
+    worldBase = "images/street";
+  } else if (S.layout.hero === "scene" && sceneOf(S.biz)) {
     const tag = sceneFor(S.biz);
     const got = await Promise.all(sceneFiles(tag).map((f) => fetch(`/assets/3d/${f}`).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })));
     sceneFiles(tag).forEach((f, i) => files.push({ name: `${folder}/website/images/${f.replace(tag, "scene")}`, data: new Uint8Array(got[i]) }));
     sceneBase = "images/scene";
   }
-  files.unshift({ name: `${folder}/website/index.html`, data: html(S, false, photos, sceneBase) });
+  files.unshift({ name: `${folder}/website/index.html`, data: html(S, false, photos, sceneBase, worldBase) });
   files.push({ name: `${folder}/PUT IT ONLINE (start here).html`, data: guideHTML(S.c.name, folder) });
   files.push({ name: `${folder}/${folder}.fonthabibi.json`, data: JSON.stringify({ fonthabibi: 1, ...S }) });
   const bytes = zip(files);
@@ -415,7 +420,7 @@ async function start() {
   GROUNDS = new Map(grounds.grounds.map((g) => [g.id, g]));
   KITS = kits.kits.map((k) => ({ ...k, V: VOICES.get(k.v), G: GROUNDS.get(k.g) })).filter((k) => k.V && k.G);
   // One small file says where the blank sign sits in every scene.
-  await fetch("/assets/3d/scenes.json?v=20261225h").then((r) => r.json()).then((all) => Object.assign(SCENE, all)).catch(() => {});
+  await fetch("/assets/3d/scenes.json?v=20261225k").then((r) => r.json()).then((all) => Object.assign(SCENE, all)).catch(() => {});
   S = load();
   if (S && !BIZ[S.biz]) S = null;
   // A site saved before the business parts existed gets its part now.

@@ -33,6 +33,7 @@ export const PARTS = {
     ["right", "3D scene on the right"],
     ["left", "3D scene on the left"],
     ["center", "3D scene in the middle, words above"],
+    ["world", "Full screen 3D street, words on the picture"],
   ],
   lead: [
     ["none", "Headline and buttons only"],
@@ -151,7 +152,7 @@ const OWN = {
 // What the first screen is built around, from studying real sites of each kind:
 // a restaurant shows hours and address, a trade shows the phone number, a gym its numbers.
 const OWN2 = {
-  restaurant: { lead: "hours" }, bakery: { lead: "hours" }, grocery: { lead: "hours", dock: "cta" },
+  restaurant: { lead: "hours", scene: "world" }, bakery: { lead: "hours" }, grocery: { lead: "hours", dock: "cta" },
   barber: { lead: "badges", dock: "cta", strip: "badges" }, beauty: { lead: "none", dock: "cta" }, fitness: { lead: "badges", dock: "cta" },
   medical: { lead: "phone", dock: "cta" }, finance: { lead: "none", contact: "form" }, realestate: { lead: "none", contact: "form", dock: "cta" },
   trades: { lead: "phone", dock: "cta", contact: "form", strip: "badges" }, automotive: { lead: "phone", dock: "cta" }, tech: { lead: "none" },
@@ -185,6 +186,7 @@ export function randomLayout(seed) {
 const SCENES = "restaurant bakery grocery barber beauty fitness medical finance trades automotive tech education kids wedding fashion art nightlife travel community agency publishing gaming portfolio".split(" ");
 export const sceneFor = (biz) => (biz === "realestate" ? "estate" : SCENES.includes(biz) ? biz : "shop");
 export const SCENE_GROUPS = ["accent", "wall", "sign", "trim", "plinth", "accent2"];
+export const worldFiles = (tag) => [`w-${tag}.webp`, `w-${tag}-accent.webp`];
 export const sceneFiles = (tag) => [`${tag}.webp`, ...SCENE_GROUPS.map((g) => `${tag}-${g}.webp`)];
 const rgb3 = (c) => { const n = parseInt(String(c).replace("#", "").slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const hex3 = (r, g, b) => "#" + [r, g, b].map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")).join("");
@@ -336,6 +338,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const pick = (part, fb) => (PARTS[part].some(([id]) => id === L[part]) ? L[part] : fb);
   const scenePos = pick("scene", "right"), TOP = has("phone") ? pick("top", "none") : "none", STRIP = pick("strip", "none");
   const LEAD = pick("lead", "none"), DOCK = pick("dock", "none");
+  const WORLD = heroKind === "scene" && scenePos === "world" && scene.world ? scene.world : null;
   const leadHTML = {
     none: "",
     phone: has("phone") ? `<a class="bigcall" href="tel:${tel(c.phone)}"><small>Call now</small>${h(c.phone)}</a>` : "",
@@ -368,9 +371,19 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
       put("sign", `<b>${h(name)}</b>`, 84)}${put("board", `<b class="wrap">${h(c.cta || "Open")}</b>`, 52)}${put("card", `<b>${h(name)}</b><small>${h(c.phone || c.email || "")}</small>`, 36)}${
       S3.screen ? put("screen", `<b>${h(name)}</b>`, 30).replace('class="sf sf-screen"', `class="sf sf-screen" `).replace('style="', `style="background:${t.accent};color:${t.accentInk};`) : ""}</div></div>`;
   }
-  const sceneJS = heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&((b.className=='wrap'?b.scrollWidth>b.clientWidth:b.scrollWidth>e.clientWidth-14)||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
+  // The full screen street: one wide picture that always covers the first screen, the accent
+  // parts tinted, the name set on the lit sign, and the words on top of the picture.
+  let worldHTML = "";
+  if (WORLD) {
+    const q = WORLD.meta.surfaces.sign, WW = WORLD.meta.w || 2400, WH = WORLD.meta.h || 1350;
+    const sw = Math.round(120 * q.aspect), m3 = matrix3d(q.quad.map(([x, y]) => [x * WW / 1600, y * WH / 1280]), sw, 120);
+    const fx = (q.quad[0][0] + q.quad[1][0]) / 2;
+    worldHTML = `<div class="wscene" data-w="${WW}" data-h="${WH}" data-fx="${fx.toFixed(3)}" style="width:${WW}px;height:${WH}px" role="img" aria-label="${h(name)} on a street at dusk, in 3D"><img src="${h(WORLD.base)}.webp" alt="" width="${WW}" height="${WH}"><i style="background:${t.accent};-webkit-mask-image:url(${h(WORLD.base)}-accent.webp);mask-image:url(${h(WORLD.base)}-accent.webp)"></i><div class="sf" data-fit="84" style="width:${sw}px;height:120px;transform:${m3};color:#2a2030"><b>${h(name)}</b></div></div><div class="shade"></div>`;
+  }
+  const worldJS = WORLD ? `<script>(function(){var s=document.querySelector('.wscene');if(!s)return;var p=s.parentNode,W=+s.dataset.w,H=+s.dataset.h,fx=+s.dataset.fx;function k(){var cw=p.clientWidth,ch=p.clientHeight,z=Math.max(cw/W,ch/H)*(cw<700?1.06:1),x=Math.min(0,Math.max(cw-W*z,cw*(cw<700?.5:.62)-fx*W*z)),y=(ch-H*z)*(cw<700?1:.45);s.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(p);else addEventListener('resize',k);function fit(){var e=s.querySelector('.sf'),b=e.firstElementChild,z=84;b.style.fontSize=z+'px';while(z>10&&b.scrollWidth>e.clientWidth-14){z-=2;b.style.fontSize=z+'px'}}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
+  const sceneJS = WORLD ? worldJS : heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&((b.className=='wrap'?b.scrollWidth>b.clientWidth:b.scrollWidth>e.clientWidth-14)||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const hero = {
-    scene: `<section class="hero hero-scene pos-${scenePos}" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
+    scene: WORLD ? `<section class="hero hero-world" id="top">${worldHTML}<div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div></div></section>` : `<section class="hero hero-scene pos-${scenePos === "world" ? "right" : scenePos}" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
     split: `<section class="hero hero-split" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${photos.hero?.src || preview ? heroImg("pic") : `<div class="pic mono" aria-hidden="true">${h(initials(name))}</div>`}</div></section>`,
     cover: noHero ? `<section class="hero hero-cover solid" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta.replace('class="btn"', 'class="btn inv"')}</div></div></section>` : `<section class="hero hero-cover" id="top">${heroImg("bg")}<div class="shade"></div><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}</div></div></section>`,
     type: `<section class="hero hero-type" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div></section>`,
@@ -530,6 +543,27 @@ h3{font-size:20px;line-height:1.25}
 .scene img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
 .scene i{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .scene .world{position:absolute;left:0;top:0;width:1600px;height:1280px;transform-origin:0 0}
+.hero-world{position:relative;overflow:hidden;padding:0;min-height:clamp(600px,100svh,1000px);background:#151b4d;color:#fff;isolation:isolate}
+.wscene{position:absolute;left:0;top:0;transform-origin:0 0;z-index:-2}
+.wscene img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.wscene i{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.wscene .sf{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;mix-blend-mode:multiply}
+.wscene .sf b{display:block;max-width:100%;font:var(--w-display) 84px/1 var(--f-display);white-space:nowrap;letter-spacing:-.01em;padding:0 8px}
+.hero-world .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,11,44,.62) 0,rgba(9,11,44,.28) 30%,rgba(9,11,44,0) 52%),linear-gradient(90deg,rgba(9,11,44,.5),rgba(9,11,44,0) 58%)}
+.hero-world .in{padding-top:clamp(120px,17vh,190px);padding-bottom:40px}
+.hero-world .txt{max-width:600px}
+.hero-world h1{color:#fff;text-shadow:0 2px 24px rgba(9,11,44,.55)}
+.hero-world .lead{color:rgba(255,255,255,.9);text-shadow:0 1px 12px rgba(9,11,44,.6)}
+.hero-world .kicker{color:#ffd9a0}
+.hero-world .btn.ghost{color:#fff;border-color:rgba(255,255,255,.65);background:rgba(9,11,44,.25)}
+.hero-world .bigcall,.hero-world .herohours,.hero-world .herohours a{color:#fff}
+.hero-world .open{color:var(--ink)}
+.hero-world .bigcall small{color:rgba(255,255,255,.8)}
+.has-world .nav{position:absolute;left:0;right:0;background:transparent;backdrop-filter:none;border:0}
+.has-world .nav:not(.nav-pill) .logo,.has-world .nav:not(.nav-pill) nav a{color:#fff}
+.has-world .nav:not(.nav-pill) nav a{opacity:.88}
+.has-world .nav-center .in{flex-direction:row}
+.has-world .nav-center .logo{margin-right:auto;font-size:24px}
 .scene .sf{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;mix-blend-mode:multiply}
 .scene .sf b{display:block;max-width:100%;font:var(--w-display) 84px/1 var(--f-display);white-space:nowrap;letter-spacing:-.01em;padding:0 8px}
 .scene .sf b.wrap{white-space:normal;line-height:1.05;padding:0 14px}
@@ -780,6 +814,17 @@ form.ask small{color:var(--muted);font-size:13px}
 /* art style */${styleCSS}
 /* phones */
 @media (max-width:820px){
+  .hero-world{min-height:100svh}
+  .hero-world .in{display:flex;flex-direction:column;min-height:100svh;padding-top:124px;padding-bottom:26px}
+  .has-world .nav-center .in{flex-direction:column;align-items:flex-start;gap:6px}
+  .has-world .nav-center nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;white-space:nowrap;scrollbar-width:none}
+  .hero-world .herohours{margin-top:14px}
+  .hero-world .herohours span:not(.open),.hero-world .herohours a{display:none}
+  .hero-world .txt{flex:1;display:flex;flex-direction:column}
+  .hero-world h1{font-size:clamp(34px,9.6vw,48px)}
+  .hero-world .lead{font-size:17px;margin-top:12px}
+  .hero-world .btns{margin-top:auto}
+  .hero-world .shade{background:linear-gradient(180deg,rgba(9,11,44,.78) 0,rgba(9,11,44,.6) 36%,rgba(9,11,44,.12) 58%,rgba(9,11,44,0) 74%,rgba(9,11,44,.6) 100%)}
   .nav nav{display:none}
   .nav-center nav{display:flex;gap:16px;font-size:14px;flex-wrap:wrap;justify-content:center}
   .hero-scene .in{grid-template-columns:1fr;gap:8px}
@@ -814,7 +859,7 @@ form.ask small{color:var(--muted);font-size:13px}
 }
 </style>
 </head>
-<body class="f-${L.finish} s-${STYLE}">
+<body class="f-${L.finish} s-${STYLE}${WORLD ? " has-world" : ""}">
 ${topHTML}${nav}
 <main>
 ${hero}
