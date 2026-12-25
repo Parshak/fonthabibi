@@ -11,7 +11,7 @@
 import { loadData, esc, flash, cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
 import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL, drawLogo } from "./lettering.js?v=20261225a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225u";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261226a";
 import { BIZ } from "./site-content.js?v=20261225g";
 
 /* Payment: put the checkout link here when it is ready (for example a
@@ -51,7 +51,10 @@ function toast(msg) {
 /* ---------- kits for a business ---------- */
 const kitsFor = (biz) => {
   const list = KITS.filter((k) => k.ind.includes(biz));
-  return list.length ? list : KITS;
+  // Light looks first: a business never opens on a black page. Dark ones stay in the list, further along.
+  const isDark = (k) => { const n = parseInt(String(k.G.tokens.bgHex).replace("#", "").slice(0, 6), 16); return ((n >> 16 & 255) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114) < 110; };
+  const out = list.length ? list : KITS;
+  return [...out.filter((k) => !isDark(k)), ...out.filter(isDark)];
 };
 const kitOf = (s) => { const list = kitsFor(s.biz); return list[((s.kit % list.length) + list.length) % list.length]; };
 // The first question on the short contact form, per kind of business.

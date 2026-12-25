@@ -14,6 +14,7 @@
    ============================================================ */
 import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL } from "./lettering.js?v=20261225a";
 import { cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
+import { OWN_SITES } from "./site-own.js?v=20261226a";
 
 export const PARTS = {
   nav: [
@@ -497,7 +498,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const fav = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${t.accent}"/><text x="32" y="43" font-family="Arial,sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="${t.accentInk}">${initials(name).replace(/[<&]/g, "")}</text></svg>`)}`;
   const desc = `${c.tagline || ""}. ${c.intro || ""}`.trim();
 
-  return `<!DOCTYPE html>
+  const page = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -910,6 +911,39 @@ ${ORDER.map((k) => SEC[k] || "").join("\n")}
 ${footer}
 ${dockHTML}
 ${sceneJS}${hoursJS}${extraJS}${listJS}${formJS}${askJS}
+</body>
+</html>
+`;
+  // A business with its own designed site (site-own.js) keeps this head and the kit, and nothing else of the shared page.
+  const ownSite = L.own && OWN_SITES[L.own];
+  if (!ownSite) return page;
+  const o = ownSite({ h, lines, tel, mapURL, mix, c, t, name, NM, hours, services, facts, xr, xkind, photos, has, WORLD, worldHTML, preview, dark });
+  const root = (page.match(/:root\{[\s\S]*?\n\}/) || [""])[0];
+  return `${page.slice(0, page.indexOf("<style>"))}<style>
+${root}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.notice{background:var(--accent);color:var(--accent-ink);text-align:center;font:600 14px var(--f-ui);padding:9px 16px}
+.wscene{position:absolute;left:0;top:0;transform-origin:0 0;z-index:-2}
+.wscene img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.wscene i{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.wscene .sf{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;mix-blend-mode:multiply}
+.wscene .sf b{display:block;max-width:100%;font:var(--w-display) 84px/1 var(--f-display);white-space:nowrap;letter-spacing:-.01em;padding:0 8px}
+.wscene .poster{flex-direction:column;gap:10px;padding:14px}
+.wscene .poster b{font-size:50px;white-space:normal;line-height:1.02}
+.wscene .poster small{font:700 19px var(--f-ui);letter-spacing:.04em;opacity:.92}
+.wscene .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+${letterCSS(LET)}
+${o.css}
+</style>
+</head>
+<body class="own own-${L.own}">
+${L.own === "fashion" ? "" : noticeHTML}${o.body}
+${WORLD ? worldJS : ""}${hoursJS}${o.js}
 </body>
 </html>
 `;
