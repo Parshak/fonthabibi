@@ -448,7 +448,7 @@ async function start() {
   GROUNDS = new Map(grounds.grounds.map((g) => [g.id, g]));
   KITS = kits.kits.map((k) => ({ ...k, V: VOICES.get(k.v), G: GROUNDS.get(k.g) })).filter((k) => k.V && k.G);
   // One small file says where the blank sign sits in every scene.
-  await fetch("/assets/3d/scenes.json?v=20261225s").then((r) => r.json()).then((all) => Object.assign(SCENE, all)).catch(() => {});
+  await fetch("/assets/3d/scenes.json?v=20261225t").then((r) => r.json()).then((all) => Object.assign(SCENE, all)).catch(() => {});
   S = load();
   if (S && !BIZ[S.biz]) S = null;
   // A site saved before the business parts existed gets its part now.
