@@ -100,10 +100,14 @@ function pickBiz(id, opts = {}) {
   if (!keep) S = { biz: id, layout: null, kit: 0, c: sampleWords(id), photos: { gallery: [] }, edited: false };
   if (opts.name) S.c.name = opts.name;
   if (opts.kit) { const i = kitsFor(id).findIndex((k) => k.id === opts.kit); if (i >= 0) { S.lockKit = i; S.kit = i; } }
+  // Straight to a finished site: one click and it is on screen. Other designs are one press away.
+  if (!S.layout) { S.layout = PRESETS[Object.keys(BIZ).indexOf(id) % PRESETS.length]; first = true; }
   save();
   renderBiz();
-  go(2);
+  go(3);
+  if (first) { first = false; toast("Here is your website. Change the words on the left, or press Design for another layout."); }
 }
+let first = false;
 
 /* ---------- step 2 ---------- */
 function designList(more) {

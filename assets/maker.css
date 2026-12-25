@@ -131,3 +131,9 @@
 }
 /* The "Change the look" corner button would sit on top of the form here. */
 .look{display:none}
+
+/* Business tiles: a bright square each, so the first step is not a grey list */
+.biz{border-width:2px;border-color:var(--shell-ink);box-shadow:0 3px 0 var(--shell-ink)}
+.biz:hover{box-shadow:0 6px 0 var(--shell-ink);transform:translateY(-3px)}
+.biz:nth-child(6n+1) .ic{background:var(--c-yellow)}.biz:nth-child(6n+2) .ic{background:#FFB7A6}.biz:nth-child(6n+3) .ic{background:#F9B4CB}
+.biz:nth-child(6n+4) .ic{background:#CBBEFF}.biz:nth-child(6n+5) .ic{background:#A9D3FF}.biz:nth-child(6n+6) .ic{background:#A5E5C0}
