@@ -10,8 +10,8 @@
    ============================================================ */
 import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles } from "./site-gen.js?v=20261225f";
-import { BIZ } from "./site-content.js?v=20261224a";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles } from "./site-gen.js?v=20261225g";
+import { BIZ } from "./site-content.js?v=20261225g";
 
 /* Payment: put the checkout link here when it is ready (for example a
    Stripe Payment Link). While it is empty, downloading is free and the
@@ -60,6 +60,7 @@ const sampleWords = (biz) => {
     servicesTitle: b.servicesTitle, services: b.s.map((x) => [...x]),
     aboutTitle: b.aboutTitle, about: b.about, facts: b.facts.map((x) => [...x]),
     galleryTitle: "Gallery", contactTitle: "Get in touch",
+    extraKind: b.x?.[0] || "", extraTitle: b.x?.[1] || "", extra: b.x?.[2] || "",
     phone: "0400 000 000", email: "hello@example.com", address: "1 Example Street, Your Suburb", hours: b.hours,
     instagram: "", facebook: "", tiktok: "",
   };
@@ -168,6 +169,16 @@ const CONTACT = [
   ["facebook", "Facebook link", "Optional"],
   ["tiktok", "TikTok link", "Optional"],
 ];
+// The part that fits the kind of business, typed one line each with | between the pieces.
+const XHELP = {
+  menu: ["Full menu", "A line on its own is a heading. Under it, one dish per line: Name | short line | price."],
+  timetable: ["Timetable", "One line each: Day | time | what | a note."],
+  steps: ["How it works", "One step per line: Title | a sentence."],
+  listings: ["Listings", "One per line: Name | details | price | a short label."],
+  faq: ["Questions people ask", "One per line: Question | answer."],
+  events: ["Dates and events", "One per line: When | what | a sentence."],
+  plans: ["Packages and prices", "One per line: Name | price | what is included; split; like; this."],
+};
 const field = ([k, label, small, kind]) => `<label class="field"><span>${esc(label)}</span>${small ? `<small>${esc(small)}</small>` : ""}${kind === "area" ? `<textarea data-k="${k}" rows="3">${esc(S.c[k] || "")}</textarea>` : `<input data-k="${k}" value="${esc(S.c[k] || "")}" autocomplete="off">`}</label>`;
 function renderWords() {
   const c = S.c;
@@ -178,6 +189,10 @@ function renderWords() {
       <div id="svc">${c.services.map((s, i) => `<div class="svc-row" data-i="${i}"><input data-s="0" value="${esc(s[0])}" placeholder="Name" aria-label="Service name"><input data-s="1" value="${esc(s[1])}" placeholder="Short line" aria-label="Short description"><input data-s="2" value="${esc(s[2] || "")}" placeholder="Price" aria-label="Price"><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join("")}</div>
       <button type="button" class="add" id="add-svc">+ Add another</button>
     </div>
+    ${c.extraKind ? `<div class="group"><h3>${esc(XHELP[c.extraKind][0])}</h3><p>${esc(XHELP[c.extraKind][1])} Empty it to hide this part.</p>
+      <label class="field"><span>Heading</span><input data-k="extraTitle" value="${esc(c.extraTitle)}"></label>
+      <label class="field"><span>Lines</span><textarea data-k="extra" rows="8" spellcheck="false">${esc(c.extra)}</textarea></label>
+    </div>` : ""}
     <div class="group"><h3>About you</h3><p>A few honest sentences. People like knowing who they are dealing with.</p>
       <label class="field"><span>Heading</span><input data-k="aboutTitle" value="${esc(c.aboutTitle)}"></label>
       <label class="field"><span>Your story</span><textarea data-k="about" rows="4">${esc(c.about)}</textarea></label>
@@ -396,9 +411,12 @@ async function start() {
   VOICES = new Map(voices.voices.map((v) => [v.id, v]));
   GROUNDS = new Map(grounds.grounds.map((g) => [g.id, g]));
   KITS = kits.kits.map((k) => ({ ...k, V: VOICES.get(k.v), G: GROUNDS.get(k.g) })).filter((k) => k.V && k.G);
-  await Promise.all(["shop", "bakery", "barber", "estate"].map((tag) => fetch(`/assets/3d/${tag}.json`).then((r) => r.json()).then((m) => { SCENE[tag] = m; }).catch(() => {})));
+  // One small file says where the blank sign sits in every scene.
+  await fetch("/assets/3d/scenes.json?v=20261225g").then((r) => r.json()).then((all) => Object.assign(SCENE, all)).catch(() => {});
   S = load();
   if (S && !BIZ[S.biz]) S = null;
+  // A site saved before the business parts existed gets its part now.
+  if (S && S.c && S.c.extraKind === undefined) { const x = BIZ[S.biz].x || []; Object.assign(S.c, { extraKind: x[0] || "", extraTitle: x[1] || "", extra: x[2] || "" }); }
   if (S) { S.photos = S.photos || { gallery: [] }; S.photos.gallery = S.photos.gallery || []; }
   const q = new URLSearchParams(location.search);
   const want = q.get("for");

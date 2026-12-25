@@ -35,3 +35,8 @@ for i, group in enumerate(names):
         Image.fromarray(rgba, "RGBA").save(f"{out}/{tag}-{name}.webp", quality=50, alpha_quality=80, method=6)
 json.dump(json.load(open(f"{src}/{tag}.json")), open(f"{out}/{tag}.json", "w"))
 print(tag, sum(os.path.getsize(f"{out}/{f}") for f in os.listdir(out) if f.startswith(tag)) // 1024, "KB")
+
+# One index for the website maker: every scene's surfaces in a single small file.
+import glob
+allj = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(f"{out}/*.json")) if not f.endswith("scenes.json")}
+json.dump(allj, open(f"{out}/scenes.json", "w"), separators=(",", ":"))

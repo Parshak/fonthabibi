@@ -4,8 +4,8 @@
 
    A layout is one pick for each part of the page. Every part has
    several real designs, so the parts multiply into many different
-   websites:  nav 3 x hero 6 x about 4 x services 5 x gallery 3 x
-   contact 4 x finish 3 = 12,960 layouts, before the 555 font and
+   websites:  nav 3 x hero 7 x about 4 x services 5 x gallery 3 x
+   contact 4 x art style 5 x finish 3 = 75,600 layouts, before the 555 font and
    color kits. Adding one new design for one part adds thousands.
 
    The page needs nothing but the HTML file and an images folder:
@@ -53,31 +53,41 @@ export const PARTS = {
     ["card", "One centered card"],
     ["map", "Directions first"],
   ],
+  style: [
+    ["clean", "Clean and simple"],
+    ["hand", "Hand-drawn, like a sketchbook"],
+    ["vintage", "Old print shop"],
+    ["pop", "Bold poster with hard shadows"],
+    ["soft", "Soft and modern"],
+  ],
   finish: [
     ["plain", "Clean"],
     ["bands", "Alternating bands"],
     ["lines", "Thin lines between parts"],
   ],
 };
-export const PART_LABEL = { nav: "Top bar", hero: "Top of the page", about: "About", services: "Services or menu", gallery: "Photos", contact: "Contact", finish: "Finish" };
+export const PART_LABEL = { nav: "Top bar", hero: "Top of the page", about: "About", services: "Services or menu", gallery: "Photos", contact: "Contact", style: "Art style", finish: "Finish" };
 export const countLayouts = () => Object.values(PARTS).reduce((n, list) => n * list.length, 1);
 
 /* Named starting points, so a beginner picks a whole design at once. */
 export const PRESETS = [
-  { id: "street", name: "3D Street", nav: "pill", hero: "scene", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain" },
-  { id: "street2", name: "3D Corner", nav: "bar", hero: "scene", about: "facts", services: "menu", gallery: "mosaic", contact: "banner", finish: "bands" },
-  { id: "corner", name: "Corner Shop", nav: "bar", hero: "split", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain" },
-  { id: "billboard", name: "Billboard", nav: "pill", hero: "cover", about: "statement", services: "rows", gallery: "mosaic", contact: "banner", finish: "plain" },
-  { id: "poster", name: "Poster", nav: "center", hero: "type", about: "facts", services: "steps", gallery: "strip", contact: "card", finish: "lines" },
-  { id: "gallery", name: "Gallery Wall", nav: "bar", hero: "stack", about: "card", services: "chips", gallery: "mosaic", contact: "map", finish: "bands" },
-  { id: "menu", name: "Chalkboard", nav: "center", hero: "panel", about: "side", services: "menu", gallery: "grid", contact: "split", finish: "lines" },
-  { id: "journal", name: "Journal", nav: "center", hero: "editorial", about: "statement", services: "rows", gallery: "strip", contact: "card", finish: "lines" },
-  { id: "studio", name: "Studio", nav: "pill", hero: "split", about: "facts", services: "cards", gallery: "mosaic", contact: "banner", finish: "bands" },
-  { id: "simple", name: "Simple Card", nav: "bar", hero: "type", about: "card", services: "menu", gallery: "grid", contact: "map", finish: "plain" },
-  { id: "local", name: "Local Hero", nav: "bar", hero: "cover", about: "facts", services: "chips", gallery: "grid", contact: "split", finish: "bands" },
-  { id: "boutique", name: "Boutique", nav: "center", hero: "stack", about: "statement", services: "cards", gallery: "strip", contact: "card", finish: "plain" },
-  { id: "bold", name: "Bold Block", nav: "pill", hero: "panel", about: "card", services: "steps", gallery: "mosaic", contact: "banner", finish: "lines" },
-  { id: "notice", name: "Noticeboard", nav: "bar", hero: "editorial", about: "side", services: "chips", gallery: "grid", contact: "map", finish: "bands" },
+  { id: "street", name: "3D Street", nav: "pill", hero: "scene", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain", style: "clean" },
+  { id: "street2", name: "3D Corner", nav: "bar", hero: "scene", about: "facts", services: "menu", gallery: "mosaic", contact: "banner", finish: "bands", style: "pop" },
+  { id: "street3", name: "3D Sketchbook", nav: "center", hero: "scene", about: "card", services: "chips", gallery: "grid", contact: "card", finish: "plain", style: "hand" },
+  { id: "street4", name: "3D Print Shop", nav: "center", hero: "scene", about: "statement", services: "menu", gallery: "strip", contact: "split", finish: "lines", style: "vintage" },
+  { id: "street5", name: "3D Soft", nav: "pill", hero: "scene", about: "side", services: "cards", gallery: "mosaic", contact: "card", finish: "plain", style: "soft" },
+  { id: "corner", name: "Corner Shop", nav: "bar", hero: "split", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain", style: "hand" },
+  { id: "billboard", name: "Billboard", nav: "pill", hero: "cover", about: "statement", services: "rows", gallery: "mosaic", contact: "banner", finish: "plain", style: "pop" },
+  { id: "poster", name: "Poster", nav: "center", hero: "type", about: "facts", services: "steps", gallery: "strip", contact: "card", finish: "lines", style: "vintage" },
+  { id: "gallery", name: "Gallery Wall", nav: "bar", hero: "stack", about: "card", services: "chips", gallery: "mosaic", contact: "map", finish: "bands", style: "soft" },
+  { id: "menu", name: "Chalkboard", nav: "center", hero: "panel", about: "side", services: "menu", gallery: "grid", contact: "split", finish: "lines", style: "hand" },
+  { id: "journal", name: "Journal", nav: "center", hero: "editorial", about: "statement", services: "rows", gallery: "strip", contact: "card", finish: "lines", style: "vintage" },
+  { id: "studio", name: "Studio", nav: "pill", hero: "split", about: "facts", services: "cards", gallery: "mosaic", contact: "banner", finish: "bands", style: "soft" },
+  { id: "simple", name: "Simple Card", nav: "bar", hero: "type", about: "card", services: "menu", gallery: "grid", contact: "map", finish: "plain", style: "clean" },
+  { id: "local", name: "Local Hero", nav: "bar", hero: "cover", about: "facts", services: "chips", gallery: "grid", contact: "split", finish: "bands", style: "pop" },
+  { id: "boutique", name: "Boutique", nav: "center", hero: "stack", about: "statement", services: "cards", gallery: "strip", contact: "card", finish: "plain", style: "vintage" },
+  { id: "bold", name: "Bold Block", nav: "pill", hero: "panel", about: "card", services: "steps", gallery: "mosaic", contact: "banner", finish: "lines", style: "pop" },
+  { id: "notice", name: "Noticeboard", nav: "bar", hero: "editorial", about: "side", services: "chips", gallery: "grid", contact: "map", finish: "bands", style: "hand" },
 ];
 
 // Small seeded random, so "Show me another" is repeatable from its number.
@@ -95,10 +105,10 @@ export function randomLayout(seed) {
 /* ---------- 3D scenes ----------
    One Blender scene per kind of business, rendered once with its main
    colors in white. The page tints it with the kit through masks and
-   prints the business name on the blank sign. Kinds without their own
-   scene yet use the shop. */
-const SCENE_OF = { bakery: "bakery", barber: "barber", realestate: "estate" };
-export const sceneFor = (biz) => SCENE_OF[biz] || "shop";
+   prints the business name on the blank sign. Every kind of business
+   has its own building; anything else uses the shop. */
+const SCENES = "restaurant bakery grocery barber beauty fitness medical finance trades automotive tech education kids wedding fashion art nightlife travel community agency publishing gaming portfolio".split(" ");
+export const sceneFor = (biz) => (biz === "realestate" ? "estate" : SCENES.includes(biz) ? biz : "shop");
 export const SCENE_GROUPS = ["accent", "wall", "sign", "trim", "plinth", "accent2"];
 export const sceneFiles = (tag) => [`${tag}.webp`, ...SCENE_GROUPS.map((g) => `${tag}-${g}.webp`)];
 const rgb3 = (c) => { const n = parseInt(String(c).replace("#", "").slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -150,6 +160,75 @@ export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = fa
   const dark = lum(t.bgHex) < 0.25;
   const overlayInk = "#FFFFFF";
   const radius = Math.min(t.radius, 28);
+  const STYLE = PARTS.style.some(([id]) => id === L.style) ? L.style : "clean";
+  // Every boxed thing on the page, so an art style can redraw them all at once.
+  const BOX = [".card", ".det", ".chip", ".plan", ".day", ".paper", ".x-faq details", ".mapbox", ".hours"];
+  const box = (pre, rest = "") => BOX.map((b) => `${pre} ${b}${rest}`).join(",");
+  const wave = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6 Q5 0 10 6 T20 6 T30 6 T40 6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")`;
+  const styleCSS = {
+    clean: "",
+    hand: `
+body.s-hand{background:var(--bg) radial-gradient(circle at 1px 1px,var(--ph) 1.4px,transparent 0) 0 0/22px 22px}
+${box(".s-hand")},.s-hand .pic,.s-hand .hero-split .mono{border:2.5px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
+.s-hand .hours{padding:20px 22px;background:var(--surface)}
+.s-hand .btn{border:2.5px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;box-shadow:3px 4px 0 var(--ink)}
+.s-hand .btn:hover{transform:translate(1px,2px);box-shadow:1px 2px 0 var(--ink)}
+.s-hand h2::after{content:"";display:block;width:132px;height:12px;margin-top:8px;background:var(--accent);-webkit-mask:${wave} 0 0/40px 12px repeat-x;mask:${wave} 0 0/40px 12px repeat-x}
+.s-hand .about-statement h2::after,.s-hand .hero-type h1::after{margin-left:auto;margin-right:auto}
+.s-hand .kicker,.s-hand .eyebrow{font:700 28px/1 'Caveat',cursive;letter-spacing:0;text-transform:none;display:inline-block;transform:rotate(-2deg)}
+.s-hand .svc .card:nth-child(odd),.s-hand .chip:nth-child(odd),.s-hand .x-list .card:nth-child(odd),.s-hand .gal .pic:nth-child(odd){transform:rotate(-.7deg)}
+.s-hand .svc .card:nth-child(even),.s-hand .chip:nth-child(even),.s-hand .x-list .card:nth-child(even),.s-hand .gal .pic:nth-child(even){transform:rotate(.6deg)}
+.s-hand .price,.s-hand .facts span,.s-hand .x-time .slot span{font-family:'Caveat',cursive;font-size:1.35em;line-height:1}
+.s-hand .x-steps li::before{border-top:2.5px dashed var(--ink)}
+.s-hand .x-steps .n,.s-hand .x-events .date{border:2.5px solid var(--ink);border-radius:50% 46% 52% 48%/48% 52% 46% 50%}
+.s-hand .nav-pill .in{border:2.5px solid var(--ink);border-radius:255px 25px 225px 25px/25px 225px 25px 255px;box-shadow:3px 4px 0 var(--ink)}`,
+    vintage: `
+body.s-vintage{--r:3px;--r-sm:2px;background:var(--bg) repeating-linear-gradient(0deg,transparent 0 3px,var(--ph) 3px 4px)}
+${box(".s-vintage")}{border:1px solid var(--ink);box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--ink)}
+.s-vintage .hours{padding:22px 24px;background:var(--surface)}
+.s-vintage .pic{border:1px solid var(--ink);padding:6px;background:var(--surface)}
+.s-vintage .btn{border-radius:0;font-size:13px;letter-spacing:.16em;text-transform:uppercase;outline:1px solid var(--accent);outline-offset:3px}
+.s-vintage .btn.ghost{border-color:var(--ink);outline-color:var(--ink)}
+.s-vintage h2{padding-bottom:14px;border-bottom:4px double var(--ink)}
+.s-vintage .contact-banner .band h2,.s-vintage .card h2{border-bottom:0;padding-bottom:0}
+.s-vintage .kicker::before,.s-vintage .eyebrow::before{content:"✦  "}
+.s-vintage .kicker::after,.s-vintage .eyebrow::after{content:"  ✦"}
+.s-vintage .sec{position:relative}
+.s-vintage .sec+.sec::before{content:"❦";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font-size:30px;line-height:1;color:var(--accent);background:var(--bg);padding:0 18px}
+.s-vintage .sec+.sec{border-top:1px solid var(--ink)}
+.s-vintage h1{letter-spacing:0}
+.s-vintage .x-steps .n,.s-vintage .x-events .date{border-radius:2px;outline:1px solid var(--accent);outline-offset:3px}
+.s-vintage .nav{border-bottom:4px double var(--ink)}
+.s-vintage .nav-pill .in{border-radius:2px;border:1px solid var(--ink);box-shadow:none}
+.s-vintage .nav-pill{border-bottom:0}`,
+    pop: `
+body.s-pop{--r:14px;--r-sm:10px}
+${box(".s-pop")},.s-pop .pic,.s-pop .hero-split .mono{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.s-pop .hours{padding:20px 22px;background:var(--surface);border-radius:var(--r)}
+.s-pop .pic{box-shadow:8px 8px 0 var(--accent)}
+.s-pop .btn{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.s-pop .btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.s-pop h2{display:table;background:var(--accent);color:var(--accent-ink);padding:8px 18px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);transform:rotate(-1.2deg)}
+.s-pop .about-statement .eyebrow,.s-pop .kicker,.s-pop .eyebrow{display:inline-block;background:var(--ink);color:var(--bg);padding:5px 12px}
+.s-pop .contact-banner .band{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.s-pop .contact-banner .band h2,.s-pop .card>h2{background:none;border:0;box-shadow:none;padding:0;transform:none;color:inherit}
+.s-pop .nav-pill .in{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.s-pop .nav-bar,.s-pop .nav-center{border-bottom:3px solid var(--ink)}
+.s-pop .x-steps .n,.s-pop .x-events .date{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.s-pop .x-plans .plan.top{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--accent)}
+.s-pop .gal .g{gap:22px}`,
+    soft: `
+body.s-soft{--r:28px;--r-sm:18px;background:radial-gradient(60vw 46vw at 96% -6%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 62%),radial-gradient(52vw 40vw at -8% 38%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mix(in srgb,var(--ink) 38%,transparent),0 2px 6px color-mix(in srgb,var(--ink) 6%,transparent)}
+.s-soft .hours{padding:24px 26px;background:var(--surface);border-radius:var(--r)}
+.s-soft .btn{border-radius:999px;box-shadow:0 14px 28px -12px var(--accent)}
+.s-soft .btn.ghost{box-shadow:none;background:var(--surface)}
+.s-soft .pic{box-shadow:0 30px 70px -34px color-mix(in srgb,var(--ink) 50%,transparent)}
+.s-soft .hero-scene{background:transparent}
+.s-soft .kicker,.s-soft .eyebrow{display:inline-block;background:color-mix(in srgb,var(--accent) 14%,var(--surface));padding:7px 14px;border-radius:99px;letter-spacing:.06em}
+.s-soft.f-bands .sec:nth-of-type(even){background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.s-soft .x-time .slot{border-left:0;box-shadow:inset 0 0 0 1px var(--line)}`,
+  }[STYLE];
   const services = (c.services || []).filter((s) => s && (s[0] || s[1]));
   const facts = (c.facts || []).filter((f) => f && f[0]);
   const gallery = (photos.gallery || []).filter((p) => p && p.src);
@@ -158,6 +237,7 @@ export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = fa
   const has = (k) => Boolean(String(c[k] || "").trim());
   const links = [
     services.length && ["#services", c.servicesTitle || "Services"],
+    lines(c.extra).length && c.extraKind && ["#extra", c.extraTitle || "More"],
     ["#about", c.aboutTitle || "About"],
     (gallery.length || preview) && ["#gallery", "Gallery"],
     ["#contact", "Contact"],
@@ -196,7 +276,7 @@ export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = fa
       put("sign", `<b>${h(name)}</b>`, 84)}${put("board", `<b class="wrap">${h(c.cta || "Open")}</b>`, 52)}${put("card", `<b>${h(name)}</b><small>${h(c.phone || c.email || "")}</small>`, 36)}${
       S3.screen ? put("screen", `<b>${h(name)}</b>`, 30).replace('class="sf sf-screen"', `class="sf sf-screen" `).replace('style="', `style="background:${t.accent};color:${t.accentInk};`) : ""}</div></div>`;
   }
-  const sceneJS = heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&(b.scrollWidth>e.clientWidth-14||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
+  const sceneJS = heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&((b.className=='wrap'?b.scrollWidth>b.clientWidth:b.scrollWidth>e.clientWidth-14)||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const hero = {
     scene: `<section class="hero hero-scene" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
     split: `<section class="hero hero-split" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${photos.hero?.src || preview ? heroImg("pic") : `<div class="pic mono" aria-hidden="true">${h(initials(name))}</div>`}</div></section>`,
@@ -226,10 +306,38 @@ export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = fa
     chips: `<section class="sec svc svc-chips" id="services"><div class="in">${sTitle}<div class="grid">${services.map(([n, d, p]) => `<div class="chip"><h3>${h(n)}</h3><p>${h(d)}${p ? ` · <b>${h(p)}</b>` : ""}</p></div>`).join("")}</div></div></section>`,
   }[L.services];
 
+  // The part that belongs to this kind of business: a full menu, a class timetable, homes for sale and so on.
+  const xr = lines(c.extra).map((l) => l.split(/\s*\|\s*/));
+  const xT = `<h2>${h(c.extraTitle || "More")}</h2>`;
+  const xkind = xr.length ? c.extraKind : "";
+  let extraHTML = "";
+  if (xkind === "menu") {
+    const cats = []; xr.forEach((r) => { if (r.length === 1) cats.push([r[0], []]); else { if (!cats.length) cats.push(["", []]); cats[cats.length - 1][1].push(r); } });
+    extraHTML = `<section class="sec x x-menu" id="extra"><div class="in">${xT}<div class="paper">${cats.map(([n, it]) => `<div class="cat">${n ? `<h3>${h(n)}</h3>` : ""}<ul>${it.map(([a, d, p]) => `<li><div class="ln"><b>${h(a)}</b><i></i>${price(p)}</div>${d ? `<p>${h(d)}</p>` : ""}</li>`).join("")}</ul></div>`).join("")}</div></div></section>`;
+  } else if (xkind === "timetable") {
+    const ds = []; xr.forEach((r) => { let d = ds.find((q) => q[0] === r[0]); if (!d) ds.push(d = [r[0], []]); d[1].push(r); });
+    extraHTML = `<section class="sec x x-time" id="extra"><div class="in">${xT}<div class="week" style="--n:${ds.length}">${ds.map(([d, it]) => `<div class="day" data-day="${h(d.slice(0, 3).toLowerCase())}"><h3>${h(d)}</h3>${it.map(([, tm, n, note]) => `<div class="slot"><small>${h(tm || "")}</small><b>${h(n || "")}</b>${note ? `<span>${h(note)}</span>` : ""}</div>`).join("")}</div>`).join("")}</div></div></section>`;
+  } else if (xkind === "steps") {
+    extraHTML = `<section class="sec x x-steps" id="extra"><div class="in">${xT}<ol>${xr.map(([a, d], i) => `<li><span class="n">${i + 1}</span><h3>${h(a)}</h3><p>${h(d || "")}</p></li>`).join("")}</ol></div></section>`;
+  } else if (xkind === "listings") {
+    extraHTML = `<section class="sec x x-list" id="extra"><div class="in">${xT}<div class="grid">${xr.map(([a, d, p, tag], i) => `<article class="card"><div class="top t${i % 3}">${tag ? `<span>${h(tag)}</span>` : ""}<b>${h(initials(a))}</b></div><div class="bd"><h3>${h(a)}</h3><p>${h(d || "")}</p>${price(p)}</div></article>`).join("")}</div></div></section>`;
+  } else if (xkind === "faq") {
+    extraHTML = `<section class="sec x x-faq" id="extra"><div class="in">${xT}<div class="qs">${xr.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${h(q)}</summary><p>${h(a || "")}</p></details>`).join("")}</div></div></section>`;
+  } else if (xkind === "events") {
+    extraHTML = `<section class="sec x x-events" id="extra"><div class="in">${xT}<ul>${xr.map(([d, a, n]) => { const m = String(d).match(/^(\S+)\s*(.*)$/) || []; return `<li><div class="date"><b>${h(m[1] || d)}</b><small>${h(m[2] || "")}</small></div><div><h3>${h(a || "")}</h3><p>${h(n || "")}</p></div></li>`; }).join("")}</ul></div></section>`;
+  } else if (xkind === "plans") {
+    extraHTML = `<section class="sec x x-plans" id="extra"><div class="in">${xT}<div class="grid">${xr.map(([a, p, f], i) => `<article class="plan${xr.length > 2 && i === 1 ? " top" : ""}"><h3>${h(a)}</h3><div class="p">${h(p || "")}</div><ul>${String(f || "").split(/\s*;\s*/).filter(Boolean).map((q) => `<li>${h(q)}</li>`).join("")}</ul><a class="btn${xr.length > 2 && i === 1 ? "" : " ghost"}" href="${ctaHref}">${h(c.cta || "Get in touch")}</a></article>`).join("")}</div></div></section>`;
+  }
+  const extraJS = xkind === "timetable" ? `<script>(function(){var d=['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()],e=document.querySelector('.week .day[data-day="'+d+'"]');if(e)e.classList.add('today')})();</scr` + `ipt>` : "";
+
   const gal = gallery.length ? gallery : preview ? [{}, {}, {}, {}] : [];
   const galleryHTML = !gal.length ? "" : `<section class="sec gal gal-${L.gallery}" id="gallery"><div class="in"><h2>${h(c.galleryTitle || "Gallery")}</h2><div class="g">${gal.map((p, i) => img(p.src, p.alt || `${name} photo ${i + 1}`, "pic", preview, i ? "" : "Add photos")).join("")}</div></div></section>`;
 
-  const hoursHTML = hours.length ? `<div class="hours"><h3>${h(c.hoursTitle || "Opening hours")}</h3><ul>${hours.map((l) => { const m = l.split(/:\s(.+)/); return m[1] ? `<li><span>${h(m[0])}</span><span>${h(m[1])}</span></li>` : `<li><span>${h(l)}</span></li>`; }).join("")}</ul></div>` : "";
+  const clock = `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="cf"/>${[...Array(12)].map((_, i) => `<line x1="50" y1="${i % 3 ? 10 : 8}" x2="50" y2="${i % 3 ? 14 : 17}" transform="rotate(${i * 30} 50 50)" class="ct"/>`).join("")}<line x1="50" y1="52" x2="50" y2="27" class="ch" data-hand="h"/><line x1="50" y1="54" x2="50" y2="15" class="cm" data-hand="m"/><circle cx="50" cy="50" r="3.2" class="cd"/></svg>`;
+  const hoursHTML = hours.length ? `<div class="hours"><div class="hd"><div><h3>${h(c.hoursTitle || "Opening hours")}</h3><p class="open" hidden></p></div>${clock}</div><ul>${hours.map((l) => { const m = l.split(/:\s(.+)/); return m[1] ? `<li data-d="${h(m[0])}" data-t="${h(m[1])}"><span>${h(m[0])}</span><span>${h(m[1])}</span></li>` : `<li><span>${h(l)}</span></li>`; }).join("")}</ul></div>` : "";
+  // Works out "Open now" from the hours as typed, in the visitor's own time. Silent if the lines are not times.
+  const hoursJS = hours.length ? `<script>(function(){var D=['sun','mon','tue','wed','thu','fri','sat'],el=document.querySelector('.hours');if(!el)return;function days(s){s=s.toLowerCase();if(/every ?day|daily/.test(s))return[0,1,2,3,4,5,6];var o=[],m=s.match(/(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\s*(?:to|-|\\u2013)\\s*(sun|mon|tue|wed|thu|fri|sat)/);if(m){var a=D.indexOf(m[1]),b=D.indexOf(m[2]);for(var i=a;;i=(i+1)%7){o.push(i);if(i==b)break}return o}D.forEach(function(d,i){if(s.indexOf(d)>-1)o.push(i)});return o}function tm(s){var m=s.match(/(\\d{1,2})(?::(\\d\\d))?\\s*(am|pm)?/i);if(!m)return null;var h=m[3]?+m[1]%12+(/pm/i.test(m[3])?12:0):+m[1];return h*60+(+m[2]||0)}function span(s){var p=s.split(/\\s+to\\s+|\\s*[-\\u2013]\\s*/i);if(p.length<2)return null;var a=tm(p[0]),b=tm(p[1]);if(a==null||b==null)return null;if(b<=a)b+=1440;return[a,b,p[1]]}var rows=[].map.call(el.querySelectorAll('li[data-d]'),function(li){return{li:li,d:days(li.dataset.d),s:span(li.dataset.t)}}),known=rows.some(function(r){return r.s&&r.d.length});function tick(){var n=new Date(),d=n.getDay(),m=n.getHours()*60+n.getMinutes(),open=null;rows.forEach(function(r){r.li.classList.toggle('today',r.d.indexOf(d)>-1);if(!r.s)return;if(r.d.indexOf(d)>-1&&m>=r.s[0]&&m<r.s[1])open=r;if(r.d.indexOf((d+6)%7)>-1&&m+1440<r.s[1])open=r});var b=el.querySelector('.open');if(known){b.hidden=false;b.className='open '+(open?'yes':'no');b.textContent=open?'Open now, until '+open.s[2]:'Closed right now'}var hh=el.querySelector('[data-hand=h]'),mm=el.querySelector('[data-hand=m]');if(hh){hh.setAttribute('transform','rotate('+((n.getHours()%12)*30+n.getMinutes()/2)+' 50 50)');mm.setAttribute('transform','rotate('+n.getMinutes()*6+' 50 50)')}}tick();setInterval(tick,20000)})();</scr` + `ipt>` : "";
+
   const details = [
     has("phone") && `<a class="det" href="tel:${tel(c.phone)}"><small>Call</small>${h(c.phone)}</a>`,
     has("email") && `<a class="det" href="mailto:${h(c.email)}"><small>Email</small>${h(c.email)}</a>`,
@@ -264,7 +372,7 @@ ${photos.hero?.src && !preview ? `<meta property="og:image" content="${h(photos.
 <link rel="icon" href="${fav}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="${h(voiceImportURL(v, idx))}" rel="stylesheet">
+<link href="${h(voiceImportURL(v, idx))}" rel="stylesheet">${STYLE === "hand" ? `\n<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">` : ""}
 <style>
 :root{
   --bg:${t.bgHex};--surface:${t.surface};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-ink:${t.accentInk};--line:${t.border};
@@ -414,6 +522,75 @@ h3{font-size:20px;line-height:1.25}
 .hours ul{list-style:none}
 .hours li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}
 .hours li span:first-child{color:var(--ink);font-weight:600}
+.hours .hd{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.hours .hd h3{margin:0}
+.clock{width:84px;height:84px;flex:none}
+.clock .cf{fill:var(--surface);stroke:var(--ink);stroke-width:3}
+.clock .ct{stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.clock .ch{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.clock .cm{stroke:var(--accent);stroke-width:3.4;stroke-linecap:round}
+.clock .cd{fill:var(--ink)}
+.open{display:inline-flex;align-items:center;gap:8px;font:700 14px var(--f-ui);margin-top:8px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.open::before{content:"";width:9px;height:9px;border-radius:50%;background:#9a9a9a}
+.open.yes::before{background:#1f9d55;box-shadow:0 0 0 4px rgba(31,157,85,.18)}
+.hours li.today{color:var(--ink)}
+.hours li.today span:first-child::after{content:"Today";font:700 11px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);padding:2px 7px;border-radius:99px;margin-left:8px}
+/* the part for this kind of business */
+.x-menu .paper{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(24px,4vw,52px);columns:2;column-gap:56px;position:relative}
+.x-menu .paper::before{content:"";position:absolute;inset:10px;border:1px solid var(--line);border-radius:calc(var(--r) - 6px);pointer-events:none}
+.x-menu .cat{break-inside:avoid;margin-bottom:30px}
+.x-menu .cat h3{font-size:15px;font-family:var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.x-menu ul{list-style:none}
+.x-menu li{padding:9px 0}
+.x-menu .ln{display:flex;align-items:baseline;gap:10px}
+.x-menu .ln b{font:var(--w-display) 20px/1.2 var(--f-display)}
+.x-menu .ln i{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px)}
+.x-menu p{color:var(--muted);font-size:15px}
+.x-time .week{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.x-time .day{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.x-time .day h3{font:700 13px var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.x-time .day.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.x-time .day.today h3{color:var(--accent)}
+.x-time .slot{background:var(--bg);border-radius:8px;padding:10px;border-left:4px solid var(--accent);display:grid;gap:2px}
+.x-time .slot small{font:700 12px var(--f-ui);color:var(--accent)}
+.x-time .slot b{font:700 15px/1.2 var(--f-ui)}
+.x-time .slot span{font-size:13px;color:var(--muted)}
+.x-steps ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;counter-reset:s}
+.x-steps li{position:relative;padding:0 24px 0 0}
+.x-steps li::before{content:"";position:absolute;left:54px;right:0;top:25px;border-top:2px dashed var(--line)}
+.x-steps li:last-child::before{display:none}
+.x-steps .n{position:relative;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:var(--w-display) 24px/1 var(--f-display);margin-bottom:16px}
+.x-steps p{color:var(--muted);margin-top:6px}
+.x-list .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.x-list .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.x-list .top{height:150px;background:var(--accent);color:var(--accent-ink);position:relative;display:flex;align-items:center;justify-content:center}
+.x-list .top.t1{background:color-mix(in srgb,var(--accent) 22%,var(--surface));color:var(--accent)}
+.x-list .top.t2{background:var(--ink);color:var(--bg)}
+.x-list .top b{font:var(--w-display) 64px/1 var(--f-display);opacity:.9}
+.x-list .top span{position:absolute;left:12px;top:12px;font:700 12px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;background:var(--bg);color:var(--ink);padding:5px 10px;border-radius:99px}
+.x-list .bd{padding:20px;display:grid;gap:6px}
+.x-list .bd p{color:var(--muted)}
+.x-faq .qs{max-width:780px;display:grid;gap:10px}
+.x-faq details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:0 20px}
+.x-faq summary{cursor:pointer;list-style:none;font:var(--w-display) 20px/1.3 var(--f-display);padding:18px 30px 18px 0;position:relative}
+.x-faq summary::-webkit-details-marker{display:none}
+.x-faq summary::after{content:"+";position:absolute;right:0;top:14px;font:400 28px/1 var(--f-ui);color:var(--accent)}
+.x-faq details[open] summary::after{content:"−"}
+.x-faq details p{color:var(--muted);padding-bottom:18px;max-width:62ch}
+.x-events ul{list-style:none;max-width:860px}
+.x-events li{display:grid;grid-template-columns:96px 1fr;gap:22px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.x-events .date{background:var(--accent);color:var(--accent-ink);border-radius:var(--r-sm);padding:12px 6px;text-align:center;display:grid;gap:2px}
+.x-events .date b{font:var(--w-display) 24px/1 var(--f-display)}
+.x-events .date small{font:700 12px var(--f-ui);letter-spacing:.06em;text-transform:uppercase}
+.x-events p{color:var(--muted)}
+.x-plans .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:stretch}
+.x-plans .plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:12px}
+.x-plans .plan.top{border:2px solid var(--accent);transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.x-plans .p{font:var(--w-display) 40px/1 var(--f-display);color:var(--accent)}
+.x-plans ul{list-style:none;flex:1;display:grid;gap:8px;align-content:start;color:var(--muted)}
+.x-plans li{padding-left:24px;position:relative}
+.x-plans li::before{content:"";position:absolute;left:2px;top:.45em;width:12px;height:7px;border-left:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(-45deg)}
+.x-plans .btn{margin-top:8px}
 .social{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;font:600 15px var(--f-ui)}
 .contact-split .in{display:grid;grid-template-columns:1fr 1fr;gap:56px}
 .contact-banner .band{background:var(--accent);color:var(--accent-ink);border-radius:var(--r);padding:clamp(32px,5vw,60px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;margin-bottom:36px}
@@ -434,6 +611,7 @@ h3{font-size:20px;line-height:1.25}
 .foot{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font:500 14px var(--f-ui)}
 .foot .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .foot .logo{color:var(--ink);font-size:18px}
+/* art style */${styleCSS}
 /* phones */
 @media (max-width:820px){
   .nav nav{display:none}
@@ -449,20 +627,27 @@ h3{font-size:20px;line-height:1.25}
   .svc-rows .row{grid-template-columns:1fr;gap:6px}
   .gal-mosaic .g{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}
   .hero-editorial .top span:last-child{display:none}
+  .x-menu .paper{columns:1}
+  .x-time .week{grid-template-columns:1fr 1fr}
+  .x-steps li::before{display:none}
+  .x-steps ol{gap:26px}
+  .x-events li{grid-template-columns:78px 1fr;gap:14px}
+  .x-plans .plan.top{transform:none}
 }
 </style>
 </head>
-<body class="f-${L.finish}">
+<body class="f-${L.finish} s-${STYLE}">
 ${nav}
 <main>
 ${hero}
 ${servicesHTML}
+${extraHTML}
 ${about}
 ${galleryHTML}
 ${contact}
 </main>
 ${footer}
-${sceneJS}
+${sceneJS}${hoursJS}${extraJS}
 </body>
 </html>
 `;
