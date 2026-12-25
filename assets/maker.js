@@ -10,7 +10,7 @@
    ============================================================ */
 import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225n";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225p";
 import { BIZ } from "./site-content.js?v=20261225g";
 
 /* Payment: put the checkout link here when it is ready (for example a
@@ -59,6 +59,24 @@ const ASK = { realestate: "Address of the property you want valued", trades: "Wh
 const NOTE = { restaurant: "Now taking bookings for New Year's Eve", bakery: "Order holiday cakes by Thursday", grocery: "Free delivery this week on orders over $50", barber: "Walk-ins welcome before 11 am", beauty: "Gift cards for any treatment, ready in a minute", fitness: "First class free this month", medical: "New patients welcome. Same-day appointments most days", finance: "Tax returns due soon. Book a free first call", realestate: "Thinking of selling? Free appraisal this month", trades: "Emergency call-outs, day and night", automotive: "Book your service online in two minutes", tech: "New: the team plan is here", education: "Enrolments open for next term", kids: "Tours every Tuesday and Thursday morning", wedding: "Now booking dates for next season", fashion: "New season is in. Free shipping this week", art: "New show opens Friday night", nightlife: "This Saturday: doors at 8", travel: "Early booking offer for next season", community: "Volunteers needed this Saturday", agency: "Now booking projects for next quarter", publishing: "The new issue is out", gaming: "New update out now", portfolio: "Open for new work from next month" };
 // The enquiry bar on the first screen: its boxes, per kind of business.
 const ASKBAR = { realestate: "Suburb or postcode | Buy, rent or sell?", travel: "Where to? | When? | How many people?", wedding: "Your date | Number of guests", kids: "Your child's age | Your suburb", tech: "Your work email", publishing: "Your email" };
+// Questions real customers of each kind ask (from studying real sites). The owner types their own answers.
+const FAQ = {
+  barber: "Do I need to book or can I walk in? | Both. Booking saves you the wait, walk-ins are welcome when a chair is free.\nWhere can I park? | There is street parking out the front and a car park around the corner.\nCan I book a haircut and beard together? | Yes, pick both when you book and we keep the time for you.\nDo you cut kids' hair? | Yes, all ages.",
+  beauty: "What should I do before my first visit? | Come ten minutes early so we can ask about your skin and what you want.\nCan I buy a gift card? | Yes, for any amount or any treatment.\nWhat if I need to cancel? | Tell us a day ahead and we move your booking at no cost.",
+  fitness: "I am new. Where do I start? | Book a free first class. A coach shows you around and sets you up.\nDo I have to sign a contract? | No. Pay by the week and stop when you like.\nWhat should I bring? | Water, a towel and shoes you can move in.",
+  finance: "How much does it cost? | We give you a fixed price before we start.\nWhat do I need to bring? | Last year's return, your income statements and receipts. We send a checklist.\nCan we do it all online? | Yes, by phone or video, with documents sent securely.",
+  realestate: "What is my home worth? | Ask for a free appraisal and an agent visits within the week.\nHow long does a sale take? | Most homes here sell in four to six weeks.\nWhat does it cost to sell? | We explain our fee and the marketing cost in writing before you sign.",
+  trades: "How much will it cost? | You get a fixed quote in writing before any work starts.\nDo you come out after hours? | Yes, for emergencies, any day.\nIs the work guaranteed? | Yes, our work carries a written warranty.\nWhich areas do you cover? | Your suburb and those around it. Call and ask.",
+  automotive: "How long will you have my car? | Most services are done the same day.\nWill a service here keep my warranty? | Yes, we follow the maker's logbook.\nDo you give a quote first? | Always, and we call before doing anything extra.",
+  tech: "Is there a free trial? | Yes, try everything free. No card needed.\nCan I cancel any time? | Yes, in two clicks.\nIs my data safe? | Your data is yours. You can export or delete it whenever you like.",
+  education: "How do I know which class fits? | Book a free trial lesson and we suggest the right level.\nHow big are the classes? | Small groups, so every student gets help.\nWhat if we miss a lesson? | You can make it up in another class that week.",
+  kids: "Can we visit first? | Yes, book a tour and bring your child along.\nWhat ages do you take? | Tell us your child's age and we will show you their room.\nWhat do we need to bring? | A hat, a water bottle and a change of clothes.",
+  wedding: "Is our date free? | Send us your date and we answer within a day.\nHow many guests fit? | Tell us your number and we suggest a layout.\nCan we visit? | Yes, viewings are by appointment.",
+  travel: "What is included? | Each trip page lists what is covered and what is not.\nCan we change our dates? | Yes, up to two weeks before, when there is room.\nHow do we get there? | We send directions and transfer options when you book.",
+  community: "How can I help? | Give an hour, give a little, or tell a friend. Every bit counts.\nWho can come? | Everyone is welcome. There is nothing to pay.\nWhere does the money go? | Straight into the work you see here.",
+  bakery: "Can I order ahead? | Yes, order by 3 pm for the next morning.\nDo you make cakes to order? | Yes, give us three days.\nWhat about allergies? | Everything is made in one kitchen with wheat, egg, milk and nuts. Ask us about any item.",
+  grocery: "Do you deliver? | Yes, to nearby suburbs. Order by noon for the same day.\nCan I order by phone? | Yes, call and we pack it for pick-up.",
+};
 const sampleWords = (biz) => {
   const b = BIZ[biz] || BIZ.portfolio;
   return {
@@ -66,7 +84,7 @@ const sampleWords = (biz) => {
     servicesTitle: b.servicesTitle, services: b.s.map((x) => [...x]),
     aboutTitle: b.aboutTitle, about: b.about, facts: b.facts.map((x) => [...x]),
     galleryTitle: "Gallery", contactTitle: "Get in touch",
-    formAsk: ASK[biz] || "What do you need?", notice: NOTE[biz] || "", askBar: ASKBAR[biz] || "Your name | What do you need?",
+    formAsk: ASK[biz] || "What do you need?", notice: NOTE[biz] || "", faqTitle: "Good to know", faq: FAQ[biz] || "", askBar: ASKBAR[biz] || "Your name | What do you need?",
     extraKind: b.x?.[0] || "", extraTitle: b.x?.[1] || "", extra: b.x?.[2] || "",
     phone: "0400 000 000", email: "hello@example.com", address: "1 Example Street, Your Suburb", hours: b.hours,
     instagram: "", facebook: "", tiktok: "",
@@ -202,6 +220,10 @@ function renderWords() {
       <label class="field"><span>Heading</span><input data-k="extraTitle" value="${esc(c.extraTitle)}"></label>
       <label class="field"><span>Lines</span><textarea data-k="extra" rows="8" spellcheck="false">${esc(c.extra)}</textarea></label>
     </div>` : ""}
+    <div class="group"><h3>Questions people ask</h3><p>One per line: the question, then |, then your answer. Empty it to hide this part.</p>
+      <label class="field"><span>Heading</span><input data-k="faqTitle" value="${esc(c.faqTitle || "")}"></label>
+      <label class="field"><span>Questions and answers</span><textarea data-k="faq" rows="5" spellcheck="false">${esc(c.faq || "")}</textarea></label>
+    </div>
     <div class="group"><h3>About you</h3><p>A few honest sentences. People like knowing who they are dealing with.</p>
       <label class="field"><span>Heading</span><input data-k="aboutTitle" value="${esc(c.aboutTitle)}"></label>
       <label class="field"><span>Your story</span><textarea data-k="about" rows="4">${esc(c.about)}</textarea></label>
@@ -426,11 +448,11 @@ async function start() {
   GROUNDS = new Map(grounds.grounds.map((g) => [g.id, g]));
   KITS = kits.kits.map((k) => ({ ...k, V: VOICES.get(k.v), G: GROUNDS.get(k.g) })).filter((k) => k.V && k.G);
   // One small file says where the blank sign sits in every scene.
-  await fetch("/assets/3d/scenes.json?v=20261225n").then((r) => r.json()).then((all) => Object.assign(SCENE, all)).catch(() => {});
+  await fetch("/assets/3d/scenes.json?v=20261225p").then((r) => r.json()).then((all) => Object.assign(SCENE, all)).catch(() => {});
   S = load();
   if (S && !BIZ[S.biz]) S = null;
   // A site saved before the business parts existed gets its part now.
-  if (S && S.c && S.c.askBar === undefined) Object.assign(S.c, { askBar: ASKBAR[S.biz] || "Your name | What do you need?", notice: "" });
+  if (S && S.c && S.c.askBar === undefined) Object.assign(S.c, { faq: "", faqTitle: "Good to know", askBar: ASKBAR[S.biz] || "Your name | What do you need?", notice: "" });
   if (S && S.c && S.c.extraKind === undefined) { const x = BIZ[S.biz].x || []; Object.assign(S.c, { extraKind: x[0] || "", extraTitle: x[1] || "", extra: x[2] || "" }); }
   if (S) { S.photos = S.photos || { gallery: [] }; S.photos.gallery = S.photos.gallery || []; }
   const q = new URLSearchParams(location.search);

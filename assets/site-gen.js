@@ -482,7 +482,10 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   }[L.contact];
 
   const formJS = L.contact === "form" && has("email") ? `<script>(function(){var f=document.querySelector('form.ask');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=f.elements;location.href='mailto:'+f.dataset.to+'?subject='+encodeURIComponent('Website enquiry: '+f.dataset.sub)+'&body='+encodeURIComponent(v.m.value+'\\n\\n'+v.n.value+'\\n'+v.p.value)})})();</scr` + `ipt>` : "";
-  const SEC = { services: servicesHTML, extra: extraHTML, about, gallery: galleryHTML, contact };
+  // Questions people really ask, just before the contact part. Typed as "Question | Answer", one per line.
+  const qa = xkind === "faq" ? [] : lines(c.faq).map((l) => l.split("|").map((x) => x.trim())).filter((r) => r[0]);
+  const faqHTML = qa.length ? `<section class="sec x x-faq" id="faq"><div class="in"><h2>${h(c.faqTitle || "Good to know")}</h2><div class="qs">${qa.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${h(q)}</summary><p>${h(a || "")}</p></details>`).join("")}</div></div></section>` : "";
+  const SEC = { services: servicesHTML, extra: extraHTML, about, gallery: galleryHTML, contact: faqHTML + contact };
   const ORDER = Array.isArray(L.order) && L.order.length ? [...L.order.filter((k) => k in SEC), ...Object.keys(SEC).filter((k) => !L.order.includes(k))] : Object.keys(SEC);
   const year = new Date().getFullYear();
   const footer = `<footer class="foot"><div class="in"><span class="logo">${h(name)}</span><span>© ${year} ${h(name)}</span></div></footer>`;
