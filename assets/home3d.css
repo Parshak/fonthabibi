@@ -185,6 +185,9 @@
 .h3-cards .mk-sub{margin-top:6px;font-size:16px;max-width:60ch}
 .cd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
 .cd-grid figure{margin:0;background:#fff;border:2px solid #231710;border-radius:18px;overflow:hidden;box-shadow:0 4px 0 #231710}
+.cd-grid a.cd{text-decoration:none;color:inherit;display:block;transition:transform .15s}
+.cd-grid a.cd:hover{transform:translateY(-3px)}
+.cd-grid figcaption .soon{font-size:10.5px;padding:3px 8px;margin-left:6px;vertical-align:2px}
 .cd-grid img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 .cd-grid figcaption{font-family:var(--font-ui);font-weight:800;font-size:16px;padding:9px 14px 11px;border-top:2px solid #231710}
 @media (max-width:1000px){.cd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
