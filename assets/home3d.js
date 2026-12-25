@@ -5,10 +5,10 @@
    the visitor's name on the surfaces in the kit's fonts, and lets
    them change the look, download it, or turn it into a website.
    ============================================================ */
-import { loadData, esc, useFont, cssStack, nearestWeight } from "./fh-core.js?v=20261224a";
+import { loadData, esc, useFont, cssStack, nearestWeight, kitPrompt, copyText } from "./fh-core.js?v=20261224a";
 import { buildPack, saveBytes, docx, pptx, cvDocx } from "./kit-pack.js?v=20261224a";
 import { BIZ } from "./site-content.js?v=20261224a";
-import { openPrint } from "./print-kit.js?v=20261225b";
+import { openPrint } from "./print-kit.js?v=20261225d";
 
 const $ = (s, el = document) => el.querySelector(s);
 const root = $("#h3");
@@ -93,7 +93,8 @@ function show(first) {
   root.style.setProperty("--bd", P.backdrop); root.style.setProperty("--ink", P.ink);
   GROUPS.forEach((g) => $(`.h3-tint[data-g="${g}"]`).style.setProperty("--c", P[g]));
   $("#h3-title").style.cssText = fd;
-  $("#h3-kit").innerHTML = `Look ${at + 1} of ${LOOKS.length}: <b>${esc(v.name)}</b> on <b>${esc(k.G.name)}</b>. <a href="/library/">See all 555</a>`;
+  $("#h3-kit").innerHTML = `Look ${at + 1} of ${LOOKS.length}: <b>${esc(v.name)}</b> on <b>${esc(k.G.name)}</b>`;
+  const mk = $("#make"); mk.style.setProperty("--a", t.accent); mk.style.setProperty("--ai", t.accentInk); mk.style.setProperty("--pg", t.bgHex); mk.style.setProperty("--tx", t.ink); mk.style.setProperty("--fd", cssStack(D, v.d));
   $("#h3-make").href = `/make/?for=${encodeURIComponent(biz)}&kit=${encodeURIComponent(k.id)}${typed ? "&name=" + encodeURIComponent(typed) : ""}`;
   const n = esc(name), ink = P.printInk;
   const html = {
@@ -134,6 +135,8 @@ async function start() {
     + `<div class="h3-world"><div class="h3-surf print s-sign"></div><div class="h3-surf print s-board"></div><div class="h3-surf print s-card"></div><div class="h3-surf s-screen"></div></div>`);
   for (const key of ["sign", "board", "card", "screen"]) place($(".s-" + key), geo.surfaces[key].quad);
   resize(); addEventListener("resize", resize);
+  // Fonts arrive after the words are set: fit the sign and card again when they do.
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
   show(true);
   root.classList.add("ready");
 
@@ -161,6 +164,18 @@ async function start() {
     saveBytes(got[0], got[1], got[2]);
     $("#h3-got").textContent = got[3];
   });
+  // The look as one message for an AI builder.
+  root.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-copy]")) return;
+    stopAuto();
+    const k = LOOKS[at];
+    copyText(kitPrompt(k.V, k.G, IDX, IND[k.ind[0]] || ""));
+    $("#h3-got").textContent = "Copied. Paste it into ChatGPT, Claude or your AI builder as your first message.";
+  });
+  // A menu link such as /?make=cv points at one tile.
+  const want = new URLSearchParams(location.search).get("make");
+  const tileEl = want && $(`[data-tile="${CSS.escape(want)}"]`);
+  if (tileEl) { stopAuto(); tileEl.classList.add("on"); tileEl.scrollIntoView({ block: "center" }); }
   // Print files: a small window to write your own words, then a PDF.
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-print]"); if (!b) return;

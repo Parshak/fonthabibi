@@ -21,12 +21,12 @@
   <div class="topbar-in">
     <a class="brand" href="/">font<b>habibi</b></a>
     <nav class="topnav" aria-label="Main">
-      <a href="/make/">Make a website</a>
-      <a href="/library/" data-nav="kits">Kits</a>
-      <a href="/library/?tab=voices" data-nav="voices">Font pairings</a>
-      <a href="/library/?tab=grounds" data-nav="grounds">Colors</a>
-      <a href="/library/?tab=fonts" data-nav="fonts">Fonts</a>
-      <a href="/type-ground-mixer-pro" data-nav="mixer">Mixer</a>
+      <a href="/make/">Website</a>
+      <a href="/?make=cv#make">CV</a>
+      <a href="/?make=word#make">Word and slides</a>
+      <a href="/?make=card#make">Print</a>
+      <a href="/library/" data-nav="kits">All looks</a>
+      <a href="/#inside">Design tools</a>
     </nav>
     <a class="support-link" data-support-link>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Support
@@ -61,7 +61,7 @@
         (function () {
           var m = /[?&]tab=(voices|grounds|fonts)\b/.exec(location.search), tab = m ? m[1] : "kits", page = window.FH_PAGES[tab];
           if (tab !== "kits") document.getElementById("lib").classList.remove("wide");
-          document.querySelector('.topnav a[data-nav="' + tab + '"]').setAttribute("aria-current", "page");
+          (document.querySelector('.topnav a[data-nav="' + tab + '"]') || document.querySelector('.topnav a[data-nav="kits"]')).setAttribute("aria-current", "page");
           document.getElementById("page-title").textContent = page.title;
           document.getElementById("lede").textContent = page.lede;
           document.title = page.title + " · FontHabibi";
