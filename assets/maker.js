@@ -10,7 +10,7 @@
    ============================================================ */
 import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts } from "./site-gen.js?v=20261224a";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles } from "./site-gen.js?v=20261225f";
 import { BIZ } from "./site-content.js?v=20261224a";
 
 /* Payment: put the checkout link here when it is ready (for example a
@@ -64,9 +64,12 @@ const sampleWords = (biz) => {
     instagram: "", facebook: "", tiktok: "",
   };
 };
-const html = (s, preview, photos) => {
+// The 3D scene for a kind of business: its picture files and where the blank sign sits.
+const SCENE = {};
+const sceneOf = (biz, base) => { const tag = sceneFor(biz); return SCENE[tag] ? { meta: SCENE[tag], base: base || `/assets/3d/${tag}` } : null; };
+const html = (s, preview, photos, sceneBase) => {
   const k = kitOf(s);
-  return buildSite({ v: k.V, g: k.G, idx: IDX, layout: s.layout, c: s.c, img: photos || s.photos, preview });
+  return buildSite({ v: k.V, g: k.G, idx: IDX, layout: s.layout, c: s.c, img: photos || s.photos, preview, scene: sceneOf(s.biz, sceneBase) });
 };
 
 /* ---------- steps ---------- */
@@ -101,7 +104,7 @@ function pickBiz(id, opts = {}) {
   if (opts.name) S.c.name = opts.name;
   if (opts.kit) { const i = kitsFor(id).findIndex((k) => k.id === opts.kit); if (i >= 0) { S.lockKit = i; S.kit = i; } }
   // Straight to a finished site: one click and it is on screen. Other designs are one press away.
-  if (!S.layout) { S.layout = PRESETS[Object.keys(BIZ).indexOf(id) % PRESETS.length]; first = true; }
+  if (!S.layout) { S.layout = PRESETS[0]; first = true; }
   save();
   renderBiz();
   go(3);
@@ -133,7 +136,7 @@ function renderDesigns(more) {
     grid.appendChild(el);
     const fr = $("iframe", el);
     // Show the visitor's own words if they already typed some.
-    fr.srcdoc = buildSite({ v: k.V, g: k.G, idx: IDX, layout: d.layout, c: S.c, img: S.photos, preview: false });
+    fr.srcdoc = buildSite({ v: k.V, g: k.G, idx: IDX, layout: d.layout, c: S.c, img: S.photos, preview: false, scene: sceneOf(S.biz) });
     fit(el);
   }
   $("#count-line").textContent = `There are ${countLayouts().toLocaleString("en-US")} layouts, and each one works with ${kitsFor(S.biz).length} color and font kits picked for ${IND[S.biz] || "your business"}. Keep pressing "Show me 12 more".`;
@@ -293,7 +296,7 @@ function guideHTML(name, folder) {
 <p class="l" style="margin-top:28px">Keep <b>${esc(folder)}.fonthabibi.json</b>. It is your save file: open it on FontHabibi to change your website later.</p>
 <p class="l">Made with <a href="https://fonthabibi.pages.dev/make/">FontHabibi</a>.</p></main></body></html>`;
 }
-function exportZip() {
+async function exportZip() {
   const folder = slugName(S.c.name);
   const files = [];
   const photos = { gallery: [] };
@@ -301,7 +304,15 @@ function exportZip() {
   if (S.photos.hero?.src) { put("images/main.jpg", S.photos.hero.src); photos.hero = { src: "images/main.jpg" }; }
   if (S.photos.about?.src) { put("images/about.jpg", S.photos.about.src); photos.about = { src: "images/about.jpg" }; }
   (S.photos.gallery || []).forEach((g, i) => { const p = `images/photo-${i + 1}.jpg`; put(p, g.src); photos.gallery.push({ src: p, alt: `${S.c.name} photo ${i + 1}` }); });
-  files.unshift({ name: `${folder}/website/index.html`, data: html(S, false, photos) });
+  // The 3D scene travels with the site as seven small pictures.
+  let sceneBase = null;
+  if (S.layout.hero === "scene" && sceneOf(S.biz)) {
+    const tag = sceneFor(S.biz);
+    const got = await Promise.all(sceneFiles(tag).map((f) => fetch(`/assets/3d/${f}`).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })));
+    sceneFiles(tag).forEach((f, i) => files.push({ name: `${folder}/website/images/${f.replace(tag, "scene")}`, data: new Uint8Array(got[i]) }));
+    sceneBase = "images/scene";
+  }
+  files.unshift({ name: `${folder}/website/index.html`, data: html(S, false, photos, sceneBase) });
   files.push({ name: `${folder}/PUT IT ONLINE (start here).html`, data: guideHTML(S.c.name, folder) });
   files.push({ name: `${folder}/${folder}.fonthabibi.json`, data: JSON.stringify({ fonthabibi: 1, ...S }) });
   const bytes = zip(files);
@@ -358,7 +369,7 @@ function wire() {
     if (e.target.id === "shuffle") { S.layout = randomLayout(Date.now() % 100000); save(); renderParts(); refresh(true); return; }
     if (e.target.id === "download") {
       if (PAY.url) { window.open(PAY.url, "_blank", "noopener"); return; }
-      exportZip(); flash(e.target, "Downloaded"); toast("Downloaded. Open the .zip and follow the steps below."); return;
+      exportZip().then(() => { flash(e.target, "Downloaded"); toast("Downloaded. Open the .zip and follow the steps below."); }).catch(() => toast("The download did not finish. Check your connection and press it again.")); return;
     }
     if (e.target.id === "save-file") { saveFile(); toast("Saved. Keep the file somewhere safe."); return; }
     if (e.target.id === "open-saved") { $("#open-file").click(); }
@@ -385,6 +396,7 @@ async function start() {
   VOICES = new Map(voices.voices.map((v) => [v.id, v]));
   GROUNDS = new Map(grounds.grounds.map((g) => [g.id, g]));
   KITS = kits.kits.map((k) => ({ ...k, V: VOICES.get(k.v), G: GROUNDS.get(k.g) })).filter((k) => k.V && k.G);
+  await Promise.all(["shop", "bakery", "barber", "estate"].map((tag) => fetch(`/assets/3d/${tag}.json`).then((r) => r.json()).then((m) => { SCENE[tag] = m; }).catch(() => {})));
   S = load();
   if (S && !BIZ[S.biz]) S = null;
   if (S) { S.photos = S.photos || { gallery: [] }; S.photos.gallery = S.photos.gallery || []; }

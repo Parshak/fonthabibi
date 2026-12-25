@@ -185,3 +185,11 @@
 .cd-grid img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 .cd-grid figcaption{font-family:var(--font-ui);font-weight:800;font-size:16px;padding:9px 14px 11px;border-top:2px solid #231710}
 @media (max-width:1000px){.cd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+
+/* Tile pictures: small Blender objects from one sprite sheet, tinted with the look */
+.mk-art.t3{height:auto;aspect-ratio:480/390;background:color-mix(in srgb,var(--pg,#F7F4EE) 70%,#fff);isolation:isolate;border-radius:12px}
+.mk-art.t3 i{inset:0;border-radius:0;background:none;background-size:400% 200%;background-position:calc(var(--x)*33.3333%) calc(var(--y)*100%);transition:background-color .6s ease,transform .25s ease}
+.mk-art.t3 .p{background-image:url(/assets/3d/tiles.webp)}
+.mk-art.t3 .m{background-color:var(--c);mix-blend-mode:multiply;-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-size:400% 200%;mask-size:400% 200%;-webkit-mask-position:calc(var(--x)*33.3333%) calc(var(--y)*100%);mask-position:calc(var(--x)*33.3333%) calc(var(--y)*100%)}
+.mk:hover .t3 i,.mk:focus-visible .t3 i{transform:scale(1.07) translateY(-2%)}
+@media (max-width:900px){.mk-art.t3{height:auto}}

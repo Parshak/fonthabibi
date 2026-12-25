@@ -21,6 +21,7 @@ export const PARTS = {
     ["pill", "Floating rounded bar"],
   ],
   hero: [
+    ["scene", "3D scene with your name on the sign"],
     ["split", "Words and a photo side by side"],
     ["cover", "Big photo across the top"],
     ["type", "Big words, no photo"],
@@ -63,6 +64,8 @@ export const countLayouts = () => Object.values(PARTS).reduce((n, list) => n * l
 
 /* Named starting points, so a beginner picks a whole design at once. */
 export const PRESETS = [
+  { id: "street", name: "3D Street", nav: "pill", hero: "scene", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain" },
+  { id: "street2", name: "3D Corner", nav: "bar", hero: "scene", about: "facts", services: "menu", gallery: "mosaic", contact: "banner", finish: "bands" },
   { id: "corner", name: "Corner Shop", nav: "bar", hero: "split", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain" },
   { id: "billboard", name: "Billboard", nav: "pill", hero: "cover", about: "statement", services: "rows", gallery: "mosaic", contact: "banner", finish: "plain" },
   { id: "poster", name: "Poster", nav: "center", hero: "type", about: "facts", services: "steps", gallery: "strip", contact: "card", finish: "lines" },
@@ -89,6 +92,37 @@ export function randomLayout(seed) {
   return out;
 }
 
+/* ---------- 3D scenes ----------
+   One Blender scene per kind of business, rendered once with its main
+   colors in white. The page tints it with the kit through masks and
+   prints the business name on the blank sign. Kinds without their own
+   scene yet use the shop. */
+const SCENE_OF = { bakery: "bakery", barber: "barber", realestate: "estate" };
+export const sceneFor = (biz) => SCENE_OF[biz] || "shop";
+export const SCENE_GROUPS = ["accent", "wall", "sign", "trim", "plinth", "accent2"];
+export const sceneFiles = (tag) => [`${tag}.webp`, ...SCENE_GROUPS.map((g) => `${tag}-${g}.webp`)];
+const rgb3 = (c) => { const n = parseInt(String(c).replace("#", "").slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const hex3 = (r, g, b) => "#" + [r, g, b].map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")).join("");
+const mix = (a, b, t) => { const x = rgb3(a), y = rgb3(b); return hex3(...x.map((q, i) => q + (y[i] - q) * t)); };
+function hueOf(c) {
+  const [r, g, b] = rgb3(c).map((q) => q / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  return !d ? 30 : 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+}
+function fromHsl(hh, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((hh / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor((((hh % 360) + 360) % 360) / 60)];
+  return hex3((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+// Where a flat box must go to sit on a surface of the picture (a homography, as CSS matrix3d).
+const adj = (m) => [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]];
+const mul = (a, b) => { const c = []; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) c[3 * i + k] = a[3 * i] * b[k] + a[3 * i + 1] * b[3 + k] + a[3 * i + 2] * b[6 + k]; return c; };
+const mulv = (m, q) => [m[0] * q[0] + m[1] * q[1] + m[2] * q[2], m[3] * q[0] + m[4] * q[1] + m[5] * q[2], m[6] * q[0] + m[7] * q[1] + m[8] * q[2]];
+function basis(p) { const m = [p[0][0], p[1][0], p[2][0], p[0][1], p[1][1], p[2][1], 1, 1, 1], q = mulv(adj(m), [p[3][0], p[3][1], 1]); return mul(m, [q[0], 0, 0, 0, q[1], 0, 0, 0, q[2]]); }
+function matrix3d(quad, w, hh) {
+  const t = mul(basis(quad.map(([x, y]) => [x * 1600, y * 1280])), adj(basis([[0, 0], [w, 0], [w, hh], [0, hh]]))).map((q, i, a) => q / a[8]);
+  return `matrix3d(${[t[0], t[3], 0, t[6], t[1], t[4], 0, t[7], 0, 0, 1, 0, t[2], t[5], 0, t[8]].map((q) => +q.toFixed(6)).join(",")})`;
+}
+
 /* ---------- helpers ---------- */
 const h = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const lines = (s) => String(s || "").split(/\n+/).map((x) => x.trim()).filter(Boolean);
@@ -109,7 +143,7 @@ function img(src, alt, cls, preview, hint) {
 }
 
 /* ---------- the page ---------- */
-export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = false }) {
+export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = false, scene = null }) {
   const t = g.tokens;
   const L = layout;
   const D = idx.get(v.d), B = idx.get(v.b), U = idx.get(v.u);
@@ -136,7 +170,7 @@ export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = fa
   // design has a version without it.
   const noHero = !photos.hero?.src && (!preview || L.hero !== "split");
   const noAbout = !photos.about?.src && !preview;
-  const heroKind = noHero && L.hero === "stack" ? "type" : L.hero;
+  const heroKind = L.hero === "scene" ? (scene ? "scene" : "split") : noHero && L.hero === "stack" ? "type" : L.hero;
 
   const nav = {
     bar: `<header class="nav nav-bar"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav>${cta.replace('class="btn"', 'class="btn sm"')}</div></header>`,
@@ -145,7 +179,26 @@ export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = fa
   }[L.nav];
 
   const kicker = has("kicker") ? `<p class="kicker">${h(c.kicker)}</p>` : "";
+  // The 3D scene: picture, six tints, and the visitor's words on the blank surfaces.
+  let sceneHTML = "";
+  if (heroKind === "scene") {
+    const P = {
+      accent: t.accent, wall: dark ? mix(t.ink, t.bgHex, 0.12) : mix("#ffffff", t.bgHex, 0.3), sign: dark ? mix(t.ink, "#ffffff", 0.5) : "#fffdf8",
+      trim: dark ? mix(t.bgHex, "#000000", 0.3) : t.ink, plinth: dark ? mix(t.surface, t.ink, 0.2) : mix(t.accent, "#ffffff", 0.84), accent2: fromHsl(hueOf(t.accent) + 165, 0.5, 0.52),
+    };
+    const pen = dark ? t.bgHex : t.ink, S3 = scene.meta.surfaces;
+    const put = (id, inner, fit) => {
+      const q = S3[id]; if (!q) return "";
+      const hh = q.aspect >= 1 ? 120 : Math.round(200 / q.aspect), w = q.aspect >= 1 ? Math.round(120 * q.aspect) : 200;
+      return `<div class="sf sf-${id}" data-fit="${fit}" style="width:${w}px;height:${hh}px;transform:${matrix3d(q.quad, w, hh)}">${inner}</div>`;
+    };
+    sceneHTML = `<div class="scene" role="img" aria-label="${h(name)}, as a small 3D model"><img src="${h(scene.base)}.webp" alt="" width="1600" height="1280">${SCENE_GROUPS.map((k) => `<i style="background:${P[k]};-webkit-mask-image:url(${h(scene.base)}-${k}.webp);mask-image:url(${h(scene.base)}-${k}.webp)"></i>`).join("")}<div class="world" style="color:${pen}">${
+      put("sign", `<b>${h(name)}</b>`, 84)}${put("board", `<b class="wrap">${h(c.cta || "Open")}</b>`, 52)}${put("card", `<b>${h(name)}</b><small>${h(c.phone || c.email || "")}</small>`, 36)}${
+      S3.screen ? put("screen", `<b>${h(name)}</b>`, 30).replace('class="sf sf-screen"', `class="sf sf-screen" `).replace('style="', `style="background:${t.accent};color:${t.accentInk};`) : ""}</div></div>`;
+  }
+  const sceneJS = heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&(b.scrollWidth>e.clientWidth-14||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const hero = {
+    scene: `<section class="hero hero-scene" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
     split: `<section class="hero hero-split" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${photos.hero?.src || preview ? heroImg("pic") : `<div class="pic mono" aria-hidden="true">${h(initials(name))}</div>`}</div></section>`,
     cover: noHero ? `<section class="hero hero-cover solid" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta.replace('class="btn"', 'class="btn inv"')}</div></div></section>` : `<section class="hero hero-cover" id="top">${heroImg("bg")}<div class="shade"></div><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}</div></div></section>`,
     type: `<section class="hero hero-type" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div></section>`,
@@ -257,6 +310,17 @@ h3{font-size:20px;line-height:1.25}
 .nav-pill .in{background:var(--surface);border:1px solid var(--line);border-radius:999px;min-height:62px;padding:0 10px 0 24px;max-width:1092px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
 /* hero */
 .hero{padding:clamp(48px,8vw,110px) 0}
+.hero-scene{background:color-mix(in srgb,var(--accent) ${dark ? 14 : 18}%,var(--bg));padding:clamp(28px,4vw,56px) 0;overflow:hidden}
+.hero-scene .in{display:grid;grid-template-columns:.82fr 1.18fr;gap:24px;align-items:center}
+.scene{position:relative;aspect-ratio:1600/1280;width:108%;margin:-2% -6% -4% -2%;isolation:isolate}
+.scene img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.scene i{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.scene .world{position:absolute;left:0;top:0;width:1600px;height:1280px;transform-origin:0 0}
+.scene .sf{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;mix-blend-mode:multiply}
+.scene .sf b{display:block;max-width:100%;font:var(--w-display) 84px/1 var(--f-display);white-space:nowrap;letter-spacing:-.01em;padding:0 8px}
+.scene .sf b.wrap{white-space:normal;line-height:1.05;padding:0 14px}
+.scene .sf small{font:600 15px/1.2 var(--f-ui);margin-top:8px;opacity:.75}
+.scene .sf-screen{mix-blend-mode:normal}
 .hero-split .in{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
 .hero-split .pic{aspect-ratio:4/5;height:auto}
 .hero-split .mono{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-ink);font:var(--w-display) clamp(80px,12vw,160px)/1 var(--f-display);border-radius:var(--r)}
@@ -374,6 +438,8 @@ h3{font-size:20px;line-height:1.25}
 @media (max-width:820px){
   .nav nav{display:none}
   .nav-center nav{display:flex;gap:16px;font-size:14px;flex-wrap:wrap;justify-content:center}
+  .hero-scene .in{grid-template-columns:1fr;gap:8px}
+  .hero-scene .scene{order:-1;width:116%;margin:-4% -8% -6%}
   .hero-split .in,.hero-panel .in,.hero-editorial .row,.hero-stack .in,.about-side .in,.about-facts .in,.about-card .in,.contact-split .in,.cols{grid-template-columns:1fr;gap:28px}
   .hero-split .pic,.hero-split .mono{aspect-ratio:4/3;order:-1}
   .hero-panel .block{border-radius:var(--r) var(--r) 0 0}
@@ -396,6 +462,7 @@ ${galleryHTML}
 ${contact}
 </main>
 ${footer}
+${sceneJS}
 </body>
 </html>
 `;

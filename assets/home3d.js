@@ -6,10 +6,10 @@
    them change the look, download it, or turn it into a website.
    ============================================================ */
 import { loadData, esc, useFont, cssStack, nearestWeight, kitPrompt, copyText } from "./fh-core.js?v=20261224a";
-import { buildPack, saveBytes, docx, pptx } from "./kit-pack.js?v=20261225e";
-import { openCV } from "./cv-kit.js?v=20261225e";
+import { buildPack, saveBytes, docx, pptx } from "./kit-pack.js?v=20261225f";
+import { openCV } from "./cv-kit.js?v=20261225f";
 import { BIZ } from "./site-content.js?v=20261224a";
-import { openPrint } from "./print-kit.js?v=20261225e";
+import { openPrint } from "./print-kit.js?v=20261225f";
 
 const $ = (s, el = document) => el.querySelector(s);
 const root = $("#h3");
@@ -95,7 +95,7 @@ function show(first) {
   GROUPS.forEach((g) => $(`.h3-tint[data-g="${g}"]`).style.setProperty("--c", P[g]));
   $("#h3-title").style.cssText = fd;
   $("#h3-kit").innerHTML = `Look ${at + 1} of ${LOOKS.length}: <b>${esc(v.name)}</b> on <b>${esc(k.G.name)}</b>`;
-  const mk = $("#make"); mk.style.setProperty("--a", t.accent); mk.style.setProperty("--ai", t.accentInk); mk.style.setProperty("--pg", t.bgHex); mk.style.setProperty("--tx", t.ink); mk.style.setProperty("--fd", cssStack(D, v.d));
+  const mk = $("#make"); mk.style.setProperty("--a", t.accent); mk.style.setProperty("--ai", t.accentInk); mk.style.setProperty("--pg", t.bgHex); mk.style.setProperty("--tx", t.ink); mk.style.setProperty("--fd", cssStack(D, v.d)); mk.style.setProperty("--a2", P.accent2); mk.style.setProperty("--tr", P.trim);
   $("#h3-make").href = `/make/?for=${encodeURIComponent(biz)}&kit=${encodeURIComponent(k.id)}${typed ? "&name=" + encodeURIComponent(typed) : ""}`;
   const n = esc(name), ink = P.printInk;
   const html = {
