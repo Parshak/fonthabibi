@@ -49,6 +49,8 @@ function film(src, poster, mode, alt) {
 const CARDS = {
   christmas: { name: 'Christmas', src: '/assets/cards/christmas.mp4', poster: '/assets/cards/christmas-poster.webp', mode: 'loop',
     alt: 'A snow globe with a sunny beach inside. Snow falls on a sandman and a surfing Santa.', msg: 'Merry Christmas! Wishing you sun, sand and a little bit of snow.' },
+  birthday: { name: 'Birthday', src: '/assets/cards/hooray.mp4', poster: '/assets/cards/hooray-poster.webp', mode: 'once',
+    alt: 'A tiny crew builds a cake that spells HOORAY. A crane lowers a candle onto it and the flame lights.', msg: 'Happy birthday! Another year in the making, and you turned out great.' },
   thankyou: { name: 'Thank you', src: '/assets/cards/thankyou.mp4', poster: '/assets/cards/thankyou-poster.webp', mode: 'once',
     alt: 'A paper card opens into a pop-up sea with a lighthouse, and its lamp lights up.', msg: 'Thank you for everything. You kept the light on for me.' }
 };
