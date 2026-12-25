@@ -14,7 +14,8 @@
    ============================================================ */
 import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL } from "./lettering.js?v=20261225a";
 import { cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
-import { OWN_SITES } from "./site-own.js?v=20261226a";
+import { OWN_SITES, WARDROBE_FILES, HOME_FILES } from "./site-own.js?v=20261226c";
+export const ownFiles = (biz) => (biz === "fashion" ? WARDROBE_FILES : biz === "realestate" ? HOME_FILES : []);
 
 export const PARTS = {
   nav: [
@@ -235,7 +236,7 @@ function img(src, alt, cls, preview, hint) {
 }
 
 /* ---------- the page ---------- */
-export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = false, scene = null }) {
+export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = false, scene = null, assets = "/assets/3d/" }) {
   const t = g.tokens;
   const L = layout;
   const D = idx.get(v.d), B = idx.get(v.b), U = idx.get(v.u);
@@ -917,7 +918,7 @@ ${sceneJS}${hoursJS}${extraJS}${listJS}${formJS}${askJS}
   // A business with its own designed site (site-own.js) keeps this head and the kit, and nothing else of the shared page.
   const ownSite = L.own && OWN_SITES[L.own];
   if (!ownSite) return page;
-  const o = ownSite({ h, lines, tel, mapURL, mix, c, t, name, NM, hours, services, facts, xr, xkind, photos, has, WORLD, worldHTML, preview, dark });
+  const o = ownSite({ h, lines, tel, mapURL, mix, c, t, name, NM, hours, services, facts, xr, xkind, photos, has, WORLD, worldHTML, preview, dark, assets });
   const root = (page.match(/:root\{[\s\S]*?\n\}/) || [""])[0];
   return `${page.slice(0, page.indexOf("<style>"))}<style>
 ${root}

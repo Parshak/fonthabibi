@@ -11,8 +11,8 @@
 import { loadData, esc, flash, cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
 import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL, drawLogo } from "./lettering.js?v=20261225a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261226a";
-import { BIZ } from "./site-content.js?v=20261225g";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor, ownFiles } from "./site-gen.js?v=20261226c";
+import { BIZ } from "./site-content.js?v=20261226a";
 
 /* Payment: put the checkout link here when it is ready (for example a
    Stripe Payment Link). While it is empty, downloading is free and the
@@ -97,9 +97,9 @@ const sampleWords = (biz) => {
 // The 3D scene for a kind of business: its picture files and where the blank sign sits.
 const SCENE = {};
 const sceneOf = (biz, base, wbase) => { const tag = sceneFor(biz); return SCENE[tag] ? { meta: SCENE[tag], base: base || `/assets/3d/${tag}`, world: SCENE["w-" + tag] ? { meta: SCENE["w-" + tag], base: wbase || `/assets/3d/w-${tag}` } : null } : null; };
-const html = (s, preview, photos, sceneBase, worldBase) => {
+const html = (s, preview, photos, sceneBase, worldBase, assets) => {
   const k = kitOf(s);
-  return buildSite({ v: k.V, g: k.G, idx: IDX, layout: s.layout, c: s.c, img: photos || s.photos, preview, scene: sceneOf(s.biz, sceneBase, worldBase) });
+  return buildSite({ v: k.V, g: k.G, idx: IDX, layout: s.layout, c: s.c, img: photos || s.photos, preview, scene: sceneOf(s.biz, sceneBase, worldBase), ...(assets ? { assets } : {}) });
 };
 
 /* ---------- steps ---------- */
@@ -399,7 +399,14 @@ async function exportZip() {
     sceneFiles(tag).forEach((f, i) => files.push({ name: `${folder}/website/images/${f.replace(tag, "scene")}`, data: new Uint8Array(got[i]) }));
     sceneBase = "images/scene";
   }
-  files.unshift({ name: `${folder}/website/index.html`, data: html(S, false, photos, sceneBase, worldBase) });
+  // A design with its own 3D pictures (the fashion wardrobe) takes them along too.
+  let assets = null; const own = S.layout.own ? ownFiles(S.biz) : [];
+  if (own.length) {
+    const got = await Promise.all(own.map((f) => fetch(`/assets/3d/${f}`).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })));
+    own.forEach((f, i) => files.push({ name: `${folder}/website/images/3d/${f}`, data: new Uint8Array(got[i]) }));
+    assets = "images/3d/";
+  }
+  files.unshift({ name: `${folder}/website/index.html`, data: html(S, false, photos, sceneBase, worldBase, assets) });
   files.push({ name: `${folder}/PUT IT ONLINE (start here).html`, data: guideHTML(S.c.name, folder) });
   files.push({ name: `${folder}/${folder}.fonthabibi.json`, data: JSON.stringify({ fonthabibi: 1, ...S }) });
   const bytes = zip(files);

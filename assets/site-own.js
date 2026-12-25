@@ -176,20 +176,10 @@ h1,h2,h3,.logo{font-family:var(--f-display);font-weight:var(--w-display);line-he
 /* ============================================================
    2. REAL ESTATE · a property search. Square, ruled, serif figures, listings first.
    ============================================================ */
-function houseSVG(X, i, unit) {
-  const { t, mix } = X;
-  const sky = mix(t.bgHex, t.accent, 0.16), lawn = mix(t.bgHex, "#5c8a4a", 0.5), wall = [mix("#ffffff", t.accent, 0.08), mix("#efe6d8", t.ink, 0.06), "#f4f1ea", mix("#d9c9b4", t.accent, 0.12)][i % 4];
-  const roof = [mix(t.ink, t.accent, 0.25), mix(t.accent, t.ink, 0.35), mix(t.ink, "#8a5a44", 0.6), mix(t.ink, "#6d7f8f", 0.5)][i % 4], glass = mix("#bfe0f2", t.accent, 0.12), door = t.accent, line = mix(t.ink, wall, 0.5);
-  const win = (x, y, w = 34, hh = 38) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${glass}" stroke="${line}" stroke-width="2"/><path d="M${x + w / 2} ${y}v${hh}M${x} ${y + hh / 2}h${w}" stroke="${line}" stroke-width="1.500"/>`;
-  const tree = (x, y, r) => `<rect x="${x - 4}" y="${y}" width="8" height="${215 - y}" fill="${mix(t.ink, "#7a5a3a", 0.6)}"/><circle cx="${x}" cy="${y - r * 0.4}" r="${r}" fill="${mix(lawn, t.ink, 0.25)}"/><circle cx="${x + r * 0.5}" cy="${y}" r="${r * 0.7}" fill="${mix(lawn, t.ink, 0.12)}"/>`;
-  let b;
-  const k = unit ? 1 : [0, 2, 3, 0][i % 4];
-  if (k === 0) b = `${tree(70, 150, 34)}<rect x="250" y="62" width="18" height="40" fill="${roof}"/><path d="M92 132L200 66l108 66z" fill="${roof}"/><rect x="108" y="130" width="184" height="86" fill="${wall}" stroke="${line}" stroke-width="2"/>${win(126, 150)}${win(240, 150)}<rect x="184" y="156" width="32" height="60" fill="${door}"/><circle cx="210" cy="188" r="2.500" fill="#fff"/><path d="M176 216h48v6h-48z" fill="${line}"/>${tree(340, 170, 24)}`;
-  else if (k === 1) b = `${tree(64, 160, 30)}<rect x="116" y="50" width="176" height="166" fill="${wall}" stroke="${line}" stroke-width="2"/><rect x="110" y="44" width="188" height="10" fill="${roof}"/>${[0, 1, 2].map((f) => `${win(132, 66 + f * 50, 40, 30)}${win(236, 66 + f * 50, 40, 30)}<rect x="184" y="${88 + f * 50}" width="40" height="4" fill="${line}"/><path d="M186 ${88 + f * 50}v-16m9 16v-16m9 16v-16m9 16v-16m9 16v-16" stroke="${line}" stroke-width="1.500"/>`).join("")}<rect x="190" y="182" width="28" height="34" fill="${door}"/>${tree(338, 176, 22)}`;
-  else if (k === 2) b = `<path d="M80 100l20-34h140l20 34z" fill="${roof}"/><rect x="92" y="98" width="156" height="118" fill="${wall}" stroke="${line}" stroke-width="2"/>${win(108, 112)}${win(160, 112)}${win(208, 112, 28)}${win(108, 166)}<rect x="158" y="160" width="34" height="56" fill="${door}"/>${win(206, 166, 28)}<path d="M244 152h96v10h-96z" fill="${roof}"/><rect x="248" y="160" width="88" height="56" fill="${mix(wall, t.ink, 0.06)}" stroke="${line}" stroke-width="2"/><path d="M256 172h72m-72 12h72m-72 12h72m-72 12h72" stroke="${line}" stroke-width="1.500"/>${tree(52, 170, 26)}<rect x="300" y="226" width="90" height="16" rx="8" fill="${mix("#6fc3e6", t.accent, 0.15)}"/>`;
-  else b = `${tree(330, 150, 32)}<path d="M96 138l24-44h160l24 44z" fill="${roof}"/><rect x="112" y="136" width="176" height="80" fill="${wall}" stroke="${line}" stroke-width="2"/><path d="M100 166h200v8H100z" fill="${roof}"/><path d="M110 174v42m60-42v42m60-42v42m60-42v42" stroke="${line}" stroke-width="4"/>${win(126, 180, 30, 28)}${win(244, 180, 30, 28)}<rect x="186" y="176" width="28" height="40" fill="${door}"/><path d="M40 216v-18m12 18v-18m12 18v-18m12 18v-18m12 18v-18M36 204h60" stroke="#fff" stroke-width="4"/>`;
-  return `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing of the home"><rect width="400" height="260" fill="${sky}"/><circle cx="${330 - (i % 3) * 120}" cy="52" r="20" fill="${mix(sky, "#fff3c4", 0.8)}"/><path d="M0 214h400v46H0z" fill="${lawn}"/><path d="M${k === 2 ? 150 : 176} 216l-22 44h92l-22-44z" fill="${mix(t.bgHex, t.ink, 0.14)}"/>${b}</svg>`;
-}
+/* Listing pictures are Blender renders of four detailed homes (tools/blender/homes.py). */
+const HOME_KINDS = ["cottage", "apartment", "modern", "worker"];
+export const HOME_FILES = HOME_KINDS.map((k) => `homes/home-${k}.webp`);
+const homeIMG = (X, i, unit, alt) => `<img src="${X.h(X.assets)}homes/home-${unit ? "apartment" : HOME_KINDS[i % 4]}.webp" alt="${X.h(alt)}" width="1200" height="800"${i ? ` loading="lazy"` : ""}>`;
 function realestate(X) {
   const { h, c, name, NM, t } = X;
   const L = X.xkind === "listings" ? X.xr.map((r, i) => {
@@ -202,7 +192,7 @@ function realestate(X) {
   const to = c.email || "";
   const tags = [...new Set(L.map((l) => l.tag).filter(Boolean))];
   const spec = (l) => `<ul class="e-spec">${l.bed ? `<li>${ic(I.bed)}<b>${l.bed}</b><span>bed</span></li>` : ""}${l.bath ? `<li>${ic(I.bath)}<b>${l.bath}</b><span>bath</span></li>` : ""}${l.car ? `<li>${ic(I.car)}<b>${l.car}</b><span>car</span></li>` : ""}</ul>`;
-  const pic = (l, hero) => (hero && X.photos.hero?.src ? `<img src="${h(X.photos.hero.src)}" alt="${h(l ? l.addr : name)}">` : houseSVG(X, l ? l.i : 0, l && l.unit));
+  const pic = (l, hero) => (hero && X.photos.hero?.src ? `<img src="${h(X.photos.hero.src)}" alt="${h(l ? l.addr : name)}">` : !hero && l && X.photos.gallery?.[l.i]?.src ? `<img src="${h(X.photos.gallery[l.i].src)}" alt="${h(l.addr)}">` : homeIMG(X, l ? l.i : 0, l && l.unit, l ? l.addr : name));
   const faq = faqRows(X);
   const body = `
 <div class="e-util"><div class="e-in"><span>${h((X.facts[2] || []).join(" ") || "Your local agency")}</span><span>${X.has("phone") ? `<a href="tel:${X.tel(c.phone)}">${h(c.phone)}</a>` : ""}${X.has("email") ? `<a href="mailto:${h(c.email)}">${h(c.email)}</a>` : ""}</span></div></div>
@@ -538,48 +528,85 @@ h1,h2,h3,.logo{font-family:var(--f-display);font-weight:800;line-height:1.050;le
 /* ============================================================
    4. FASHION STORE · a quiet lookbook. White space, thin small type, tall pictures, no boxes.
    ============================================================ */
-function garmentSVG(X, name, i) {
-  const { t, mix } = X;
-  const tone = [mix("#e9dfcf", t.accent, 0.1), mix("#8f9c8a", t.accent, 0.15), mix("#c9b79c", t.ink, 0.1), mix("#39424f", t.accent, 0.2), mix("#d8a48f", t.accent, 0.2), mix("#f1ece2", t.ink, 0.04)][i % 6];
-  const line = mix(tone, "#1c1c1c", 0.45), st = `fill="${tone}" stroke="${line}" stroke-width="2" stroke-linejoin="round"`;
-  const shirt = "M112 78L82 92 40 138l30 30 26-24v196h108V144l26 24 30-30-42-46-30-14q-38 28-76 0z";
-  let g;
-  if (/pant|trouser|jean|short/i.test(name)) g = `<path d="M98 66h104l16 284h-52L150 160l-16 190H82z" ${st}/><path d="M98 86h104M150 86v40" fill="none" stroke="${line}" stroke-width="2"/>`;
-  else if (/tote|bag|purse/i.test(name)) g = `<path d="M112 160c0-84 76-84 76 0" fill="none" stroke="${line}" stroke-width="8" stroke-linecap="round"/><path d="M78 156h144l10 180H68z" ${st}/><path d="M126 210h48" stroke="${line}" stroke-width="2"/>`;
-  else if (/dress|gown|skirt/i.test(name)) g = `<path d="M118 62h16q16 26 32 0h16l12 92 42 196H64l42-196z" ${st}/><path d="M106 154h88" stroke="${line}" stroke-width="2"/>`;
-  else if (/overshirt|jacket|coat|blazer|cardigan/i.test(name)) g = `<path d="${shirt}" ${st}/><path d="M150 96v244M112 78l38 40 38-40M110 190h28v36h-28zm52 0h28v36h-28z" fill="none" stroke="${line}" stroke-width="2"/><circle cx="158" cy="150" r="3" fill="${line}"/><circle cx="158" cy="200" r="3" fill="${line}"/><circle cx="158" cy="250" r="3" fill="${line}"/><circle cx="158" cy="300" r="3" fill="${line}"/>`;
-  else if (/scarf|jewel|ring|necklace|hat|shoe|boot|accessor/i.test(name)) g = `<path d="M150 118a16 16 0 1 1 16-16" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round"/><path d="M150 118L58 178h184z" fill="none" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M120 178h60l10 150h-80z" ${st}/><path d="M118 300h64M116 314h68" stroke="${line}" stroke-width="2"/>`;
-  else g = `<path d="${shirt}" ${st}/><path d="M112 78q38 46 76 0M150 112v228" fill="none" stroke="${line}" stroke-width="2"/>`;
-  return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${X.h(name)}">${g}</svg>`;
-}
+/* The clothes are Blender renders: one dress form, and every top and skirt as its own see-through picture in white
+   cloth from the same camera (tools/blender/dress.py). The page stacks them and tints each to any color. */
+const W_TOPS = { halter: "Halter top", boat: "Tank top", cami: "Camisole" };
+const W_SKIRTS = { midi: "Midi skirt", mini: "Mini skirt", maxi: "Maxi skirt", pencil: "Pencil skirt" };
+const W_FABS = { silk: "Silk", linen: "Linen", velvet: "Velvet" };
+const W_COLS = [["Ivory", "#efe6d6"], ["Sand", "#d9c3a0"], ["Blush", "#e3b4a6"], ["Terracotta", "#b4543c"], ["Wine", "#5a2340"], ["Forest", "#1f5a48"], ["Sage", "#8f9c8a"], ["Sky", "#8fb0d0"], ["Navy", "#2f4a78"], ["Mustard", "#c9a24a"], ["Charcoal", "#3a3f47"]];
+const W_LOOKS = [
+  ["Evening", { t: "halter", tf: "silk", tc: "#1f5a48", k: "maxi", kf: "silk", kc: "#1f5a48" }],
+  ["Weekend", { t: "cami", tf: "linen", tc: "#efe6d6", k: "mini", kf: "linen", kc: "#2f4a78" }],
+  ["Office", { t: "boat", tf: "linen", tc: "#d9c3a0", k: "pencil", kf: "linen", kc: "#3a3f47" }],
+  ["Garden party", { t: "cami", tf: "silk", tc: "#e3b4a6", k: "midi", kf: "silk", kc: "#e3b4a6" }],
+  ["Night out", { t: "halter", tf: "velvet", tc: "#5a2340", k: "mini", kf: "velvet", kc: "#5a2340" }],
+  ["Gallery", { t: "boat", tf: "velvet", tc: "#b4543c", k: "midi", kf: "linen", kc: "#efe6d6" }],
+];
+export const WARDROBE_FILES = ["w-base", ...Object.keys(W_FABS).flatMap((f) => [...Object.keys(W_TOPS).map((t) => `w-top-${t}-${f}`), ...Object.keys(W_SKIRTS).map((k) => `w-skirt-${k}-${f}`)])].map((n) => `wardrobe/${n}.webp`);
+const WARDJS = `<script>(function(){var W=document.querySelector('.f-ward');if(!W)return;var B=W.dataset.base,cache={},tmp=document.createElement('canvas'),tx=tmp.getContext('2d');
+function im(n){return cache[n]||(cache[n]=new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=B+n+'.webp'}))}
+function tint(i,c,w,h){tmp.width=w;tmp.height=h;tx.drawImage(i,0,0,w,h);tx.globalCompositeOperation='multiply';tx.fillStyle=c;tx.fillRect(0,0,w,h);tx.globalCompositeOperation='destination-in';tx.drawImage(i,0,0,w,h);tx.globalCompositeOperation='source-over';return tmp}
+function paint(cv,S){var my=cv._n=(cv._n||0)+1,x=cv.getContext('2d'),w=cv.width,h=cv.height;return Promise.all([im('w-base'),im('w-top-'+S.t+'-'+S.tf),im('w-skirt-'+S.k+'-'+S.kf)]).then(function(a){if(my!=cv._n)return;x.clearRect(0,0,w,h);if(a[0])x.drawImage(a[0],0,0,w,h);if(a[1])x.drawImage(tint(a[1],S.tc,w,h),0,0);if(a[2])x.drawImage(tint(a[2],S.kc,w,h),0,0);cv.classList.add('ready')})}
+[].forEach.call(document.querySelectorAll('canvas[data-look]'),function(c){var go=function(){paint(c,JSON.parse(c.dataset.look))};if('IntersectionObserver' in window){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:'300px'});o.observe(c)}else go()});
+var cv=W.querySelector('canvas'),S=JSON.parse(W.dataset.start),hist=[],on='both',N=JSON.parse(W.dataset.names),cap=W.querySelector('.f-cap'),ask=W.querySelector('.f-ask');
+function cn(c){for(var i=0;i<N.c.length;i++)if(N.c[i][1]==c)return N.c[i][0].toLowerCase();return''}
+function mark(){[].forEach.call(W.querySelectorAll('[data-k]'),function(b){var k=b.dataset.k,v=b.dataset.v,y=k=='t'?S.t==v:k=='k'?S.k==v:k=='f'?(on!='skirt'&&S.tf==v)||(on!='top'&&S.kf==v):k=='c'?(on!='skirt'&&S.tc==v)||(on!='top'&&S.kc==v):k=='on'?on==v:k=='look'?JSON.stringify(N.l[v][1])==JSON.stringify(S):false;b.classList.toggle('on',y)});
+var txt=N.t[S.t]+' in '+cn(S.tc)+' '+N.f[S.tf].toLowerCase()+', '+N.k[S.k].toLowerCase()+' in '+cn(S.kc)+' '+N.f[S.kf].toLowerCase();cap.textContent=txt;if(ask&&ask.dataset.to)ask.href='mailto:'+ask.dataset.to+'?subject='+encodeURIComponent('Outfit: '+txt)}
+function set(p){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();for(var k in p)S[k]=p[k];paint(cv,S);mark()}
+W.addEventListener('click',function(e){var b=e.target.closest('[data-k],[data-do],[data-tab]');if(!b)return;var k=b.dataset.k,v=b.dataset.v;
+if(b.dataset.do=='undo'){if(hist.length){S=JSON.parse(hist.pop());paint(cv,S);mark()}return}
+if(b.dataset.do=='mix'){var r=function(o){var a=Object.keys(o);return a[Math.floor(Math.random()*a.length)]},c=function(){return N.c[Math.floor(Math.random()*N.c.length)][1]},f=r(N.f),same=Math.random()<.5,c1=c();set({t:r(N.t),k:r(N.k),tf:f,kf:same?f:r(N.f),tc:c1,kc:same?c1:c()});return}
+if(b.dataset.tab){[].forEach.call(W.querySelectorAll('[data-tab]'),function(x){x.classList.toggle('on',x==b)});[].forEach.call(W.querySelectorAll('[data-pane]'),function(x){x.hidden=x.dataset.pane!=b.dataset.tab});return}
+if(k=='on'){on=v;mark();return}
+if(k=='look'){set(N.l[v][1]);return}
+if(k=='t'||k=='k'){var p={};p[k]=v;set(p);return}
+if(k=='f'){set(on=='top'?{tf:v}:on=='skirt'?{kf:v}:{tf:v,kf:v});return}
+if(k=='c'){set(on=='top'?{tc:v}:on=='skirt'?{kc:v}:{tc:v,kc:v})}});
+paint(cv,S);mark()})();</scr` + `ipt>`;
 function fashion(X) {
   const { h, c, name, NM, t } = X;
   const P = X.xkind === "listings" ? X.xr.map((r, i) => ({ n: r[0], d: r[1] || "", p: r[2] || "", tag: r[3] || "", i })) : [];
   const bgs = [X.mix(t.bgHex, t.accent, 0.1), X.mix(t.bgHex, t.ink, 0.06), X.mix(t.bgHex, "#c9a77a", 0.22), X.mix(t.bgHex, "#8a9a86", 0.22)];
-  const dots = [["#e9dfcf", "#39424f", "#8f9c8a"], ["#c9b79c", "#1f2328"], ["#f1ece2", "#b4543c", "#39424f", "#c9a24a"], ["#39424f", "#8a6a4c"]];
   const cats = X.services;
   const bar = c.notice || X.facts.map((f) => f.join(" ")).join("  ·  ");
   const to = c.email || "";
   const faq = faqRows(X);
+  const base = X.assets + "wardrobe/";
+  const look = (i) => h(JSON.stringify(W_LOOKS[i % W_LOOKS.length][1]));
+  const shot = (i, alt) => `<canvas width="540" height="675" data-look="${look(i)}" role="img" aria-label="${h(alt)}"></canvas>`;
+  const names = { t: W_TOPS, k: W_SKIRTS, f: W_FABS, c: W_COLS, l: W_LOOKS };
+  const chips = (k, o) => Object.entries(o).map(([v, n]) => `<button data-k="${k}" data-v="${v}">${h(n)}</button>`).join("");
   const body = `
 ${bar ? `<p class="f-bar">${h(bar)}</p>` : ""}
 <header class="f-head">
   <div class="f-side">${X.has("address") ? `<a href="#visit">Visit the store</a>` : ""}</div>
   <a class="logo" href="#top">${NM}</a>
   <div class="f-side r">${to ? `<a href="mailto:${h(to)}">Ask us</a>` : ""}<a href="#shop">${ic(I.bag, 1.400)}Bag (0)</a></div>
-  <nav>${cats.map((s) => `<a href="#shop">${h(s[0])}</a>`).join("")}<a href="#about">${h(c.aboutTitle || "About")}</a></nav>
+  <nav><a href="#top">Dressing room</a>${cats.map((s) => `<a href="#shop">${h(s[0])}</a>`).join("")}<a href="#about">${h(c.aboutTitle || "About")}</a></nav>
 </header>
-<section class="f-look" id="top">
-  <figure class="f-a" style="background:${bgs[0]}">${X.photos.hero?.src ? `<img src="${h(X.photos.hero.src)}" alt="${h(name)}">` : garmentSVG(X, P[0] ? P[0].n : "shirt", 0)}<figcaption>${P[0] ? `01 · ${h(P[0].n)}` : ""}</figcaption></figure>
-  <div class="f-words"><p class="f-eye">${h((cats[0] || ["New in"])[0])}</p><h1>${h(c.tagline || name)}</h1>${c.intro ? `<p>${h(c.intro)}</p>` : ""}<a class="f-link" href="#shop">${h(c.cta || "Shop new in")}</a></div>
-  <figure class="f-b" style="background:${bgs[2]}">${garmentSVG(X, P[1] ? P[1].n : "pant", 2)}<figcaption>${P[1] ? `02 · ${h(P[1].n)}` : ""}</figcaption></figure>
+<section class="f-ward" id="top" data-base="${h(base)}" data-start="${look(0)}" data-names="${h(JSON.stringify(names))}">
+  <div class="f-stage" style="background:${bgs[0]}"><canvas width="900" height="1125" role="img" aria-label="A dress form wearing the outfit you choose"></canvas>
+    <div class="f-acts"><button data-do="mix">Surprise me</button><button data-do="undo">Undo</button></div></div>
+  <div class="f-panel">
+    <p class="f-eye">The dressing room</p>
+    <h1>${h(c.tagline || name)}</h1>
+    ${c.intro ? `<p class="f-in">${h(c.intro)}</p>` : ""}
+    <div class="f-tabs"><button data-tab="looks" class="on">Looks</button><button data-tab="top">Tops</button><button data-tab="skirt">Skirts</button><button data-tab="fab">Fabric</button><button data-tab="col">Color</button></div>
+    <div class="f-pane" data-pane="looks">${W_LOOKS.map(([n, l], i) => `<button data-k="look" data-v="${i}"><i style="background:${l.tc}"></i><i style="background:${l.kc}"></i>${h(n)}</button>`).join("")}</div>
+    <div class="f-pane" data-pane="top" hidden>${chips("t", W_TOPS)}</div>
+    <div class="f-pane" data-pane="skirt" hidden>${chips("k", W_SKIRTS)}</div>
+    <div class="f-pane" data-pane="fab" hidden><div class="f-on">For ${chips("on", { both: "Both", top: "Top", skirt: "Skirt" })}</div>${chips("f", W_FABS)}</div>
+    <div class="f-pane f-cols" data-pane="col" hidden><div class="f-on">For ${chips("on", { both: "Both", top: "Top", skirt: "Skirt" })}</div>${W_COLS.map(([n, v]) => `<button data-k="c" data-v="${v}" title="${h(n)}" aria-label="${h(n)}" style="--c:${v}"></button>`).join("")}</div>
+    <p class="f-wear">You are looking at</p><p class="f-cap"></p>
+    <a class="f-link f-ask" data-to="${h(to)}" href="${to ? `mailto:${h(to)}` : "#visit"}">${h(c.cta && !/shop/i.test(c.cta) ? c.cta : "Ask about this outfit")}</a>
+  </div>
 </section>
 ${P.length ? `<section class="f-shop" id="shop">
   <div class="f-hd"><h2>${h(c.extraTitle || "New this week")}</h2><span>${P.length} pieces</span></div>
-  <div class="f-grid">${P.map((p) => `<article><a class="f-pic" href="${to ? `mailto:${h(to)}?subject=${encodeURIComponent(p.n)}` : "#visit"}" style="background:${bgs[p.i % 4]}">${garmentSVG(X, p.n, p.i)}${p.tag ? `<em>${h(p.tag)}</em>` : ""}<span class="f-sz"><i>XS</i><i>S</i><i>M</i><i>L</i><i>XL</i></span></a><div class="f-meta"><b>${h(p.n)}</b><span>${h(p.p)}</span></div><p>${h(p.d)}</p><div class="f-dots">${dots[p.i % 4].map((d) => `<i style="background:${d}"></i>`).join("")}</div></article>`).join("")}</div>
+  <div class="f-grid">${P.map((p) => `<article><a class="f-pic" href="${to ? `mailto:${h(to)}?subject=${encodeURIComponent(p.n)}` : "#visit"}" style="background:${bgs[p.i % 4]}">${X.photos.gallery?.[p.i]?.src ? `<img src="${h(X.photos.gallery[p.i].src)}" alt="${h(p.n)}">` : shot(p.i + 1, p.n)}${p.tag ? `<em>${h(p.tag)}</em>` : ""}<span class="f-sz"><i>XS</i><i>S</i><i>M</i><i>L</i><i>XL</i></span></a><div class="f-meta"><b>${h(p.n)}</b><span>${h(p.p)}</span></div><p>${h(p.d)}</p></article>`).join("")}</div>
 </section>` : ""}
 <section class="f-about" id="about"><p class="f-eye">${h(c.aboutTitle || "About the store")}</p><p class="f-say">${h(c.about || "")}</p></section>
-${cats.length ? `<section class="f-cats">${cats.map((s, i) => `<a href="#shop"><span style="background:${bgs[(i + 1) % 4]}">${garmentSVG(X, s[0] + " " + s[1], i + 3)}</span><b>${h(s[0])}</b><small>${h(s[1] || "")}</small></a>`).join("")}</section>` : ""}
+${cats.length ? `<section class="f-cats">${cats.map((s, i) => `<a href="#shop"><span style="background:${bgs[(i + 1) % 4]}">${shot(i + 2, s[0])}</span><b>${h(s[0])}</b><small>${h(s[1] || "")}</small></a>`).join("")}</section>` : ""}
 <section class="f-visit" id="visit">
   <h2>Visit</h2>
   <dl>${X.has("address") ? `<div><dt>Store</dt><dd><a href="${X.mapURL(c.address)}" target="_blank" rel="noopener">${h(c.address)}</a></dd></div>` : ""}${X.hours.length ? `<div class="hours"><dt>Hours <span class="open" hidden></span></dt><dd>${hoursUL(X)}</dd></div>` : ""}${X.has("phone") || to ? `<div><dt>Contact</dt><dd>${X.has("phone") ? `<a href="tel:${X.tel(c.phone)}">${h(c.phone)}</a><br>` : ""}${to ? `<a href="mailto:${h(to)}">${h(to)}</a>` : ""}</dd></div>` : ""}${faq.map(([q, a]) => `<div><dt>${h(q)}</dt><dd>${h(a)}</dd></div>`).join("")}</dl>
@@ -589,6 +616,7 @@ ${cats.length ? `<section class="f-cats">${cats.map((s, i) => `<a href="#shop"><
 body{font-size:14px;line-height:1.650;letter-spacing:.01em}
 h1,h2,.logo{font-family:var(--f-display);font-weight:400;line-height:1.050}
 a{text-decoration:none}
+button{background:none;border:0;cursor:pointer}
 .f-bar{text-align:center;font:500 11px var(--f-ui);letter-spacing:.2em;text-transform:uppercase;padding:9px 14px;background:var(--ink);color:var(--bg)}
 .f-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:26px 40px 0}
 .f-head .logo{font-size:38px;letter-spacing:.02em;text-align:center}
@@ -598,26 +626,42 @@ a{text-decoration:none}
 .f-side svg{width:16px;height:16px}
 .f-head nav{grid-column:1/-1;display:flex;justify-content:center;gap:38px;padding:20px 0 16px;margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 11px var(--f-ui);letter-spacing:.2em;text-transform:uppercase}
 .f-head nav a:hover,.f-link:hover{opacity:.55}
-.f-look{display:grid;grid-template-columns:46fr 30fr 24fr;gap:0 44px;padding:40px 40px 0;align-items:end}
-.f-look figure{position:relative;display:grid;place-items:center;overflow:hidden}
-.f-look figure svg{width:68%;height:auto}
-.f-look figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.f-look figcaption{position:absolute;left:14px;bottom:12px;font:500 10px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;opacity:.7}
-.f-a{aspect-ratio:4/5}
-.f-b{aspect-ratio:3/4;margin-bottom:110px}
-.f-words{padding-bottom:70px}
-.f-eye{font:500 11px var(--f-ui);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
-.f-words h1{font-size:clamp(40px,4.600vw,68px);letter-spacing:-.01em}
-.f-words>p:not(.f-eye){margin-top:22px;max-width:300px;color:var(--muted);font-size:15px}
-.f-link{display:inline-block;margin-top:30px;font:500 12px var(--f-ui);letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:5px}
+.f-ward{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);gap:0 70px;padding:40px 40px 0;align-items:center}
+.f-stage{position:relative;display:grid;place-items:center;height:min(820px,calc(100svh - 190px));min-height:520px;overflow:hidden}
+.f-stage canvas{position:absolute;left:50%;top:1%;height:104%;width:auto;max-width:none;transform:translateX(-50%)}
+canvas{opacity:0;transition:opacity .5s}
+canvas.ready{opacity:1}
+.f-acts{position:absolute;left:16px;bottom:14px;display:flex;gap:8px}
+.f-acts button{font:500 10px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;padding:9px 13px;background:rgba(255,255,255,.86);color:#1c1c1c}
+.f-acts button:hover{background:#fff}
+.f-eye{font:500 11px var(--f-ui);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.f-panel{max-width:480px}
+.f-panel h1{font-size:clamp(38px,4.200vw,62px);letter-spacing:-.01em}
+.f-in{margin-top:18px;max-width:340px;color:var(--muted);font-size:15px}
+.f-tabs{display:flex;gap:26px;margin-top:40px;border-bottom:1px solid var(--line)}
+.f-tabs button{font:500 11px var(--f-ui);letter-spacing:.2em;text-transform:uppercase;padding:0 0 12px;color:var(--muted);border-bottom:1px solid transparent;margin-bottom:-1px}
+.f-tabs button.on{color:var(--ink);border-color:var(--ink)}
+.f-pane{display:flex;flex-wrap:wrap;gap:8px;padding:20px 0 4px;min-height:104px;align-content:flex-start}
+.f-pane[hidden]{display:none}
+.f-pane button{font:500 12px var(--f-ui);letter-spacing:.1em;padding:10px 15px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.f-pane button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.f-pane button i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.f-on{flex:1 0 100%;display:flex;align-items:center;gap:6px;font:500 10px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.f-on button{padding:5px 10px;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.f-cols button[data-k=c]{width:34px;height:34px;padding:0;border-radius:50%;background:var(--c)!important;border:1px solid rgba(0,0,0,.2);outline:1px solid transparent;outline-offset:3px}
+.f-cols button[data-k=c].on{outline-color:var(--ink)}
+.f-wear{margin-top:22px;font:500 10px var(--f-ui);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.f-cap{font:400 19px/1.350 var(--f-display);min-height:52px;margin-top:4px}
+.f-link{display:inline-block;margin-top:18px;font:500 12px var(--f-ui);letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:5px}
 .f-shop{padding:110px 40px 0}
 .f-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px}
 .f-hd h2,.f-visit h2{font-size:30px}
 .f-hd span{font:500 11px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .f-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:44px 18px}
 .f-pic{position:relative;display:grid;place-items:center;aspect-ratio:3/4;overflow:hidden}
-.f-pic svg{width:70%;height:auto;transition:transform .5s}
-.f-pic:hover svg{transform:scale(1.050)}
+.f-pic canvas{position:absolute;left:50%;top:2%;height:108%;width:auto;max-width:none;transform:translateX(-50%);transition:opacity .5s,transform .6s}
+.f-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.f-pic:hover canvas{transform:translateX(-50%) scale(1.050)}
 .f-pic em{position:absolute;left:12px;top:12px;font:500 10px var(--f-ui);font-style:normal;letter-spacing:.18em;text-transform:uppercase}
 .f-sz{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:10px;background:rgba(255,255,255,.86);color:#1c1c1c;transform:translateY(100%);transition:transform .25s}
 .f-pic:hover .f-sz{transform:none}
@@ -625,14 +669,12 @@ a{text-decoration:none}
 .f-meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}
 .f-meta b{font-weight:500}
 .f-grid p{color:var(--muted);font-size:13px}
-.f-dots{display:flex;gap:6px;margin-top:8px}
-.f-dots i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
 .f-about{max-width:880px;margin:0 auto;padding:150px 40px;text-align:left}
 .f-say{font:400 clamp(26px,3.200vw,42px)/1.250 var(--f-display);letter-spacing:-.005em}
 .f-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:0 40px}
 .f-cats a{display:grid;gap:3px;text-align:center}
-.f-cats a span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;overflow:hidden;margin-bottom:14px}
-.f-cats svg{width:50%;height:auto}
+.f-cats a span{position:relative;display:block;aspect-ratio:1;border-radius:50%;overflow:hidden;margin-bottom:14px}
+.f-cats canvas{position:absolute;left:50%;top:-12%;width:150%;max-width:none;height:auto;transform:translateX(-50%)}
 .f-cats b{font:500 12px var(--f-ui);letter-spacing:.2em;text-transform:uppercase}
 .f-cats small{color:var(--muted);font-size:13px}
 .f-visit{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:130px 40px 90px}
@@ -653,11 +695,15 @@ a{text-decoration:none}
   .f-side:not(.r){display:none}
   .f-side.r a:first-child{display:none}
   .f-head nav{justify-content:flex-start;gap:24px;overflow-x:auto;white-space:nowrap;padding:14px 0;margin-top:14px}
-  .f-look{grid-template-columns:1fr 1fr;gap:14px;padding:16px 16px 0}
-  .f-a{grid-column:1/-1;aspect-ratio:4/5}
-  .f-words{grid-column:1;padding:14px 0 0;align-self:start}
-  .f-words h1{font-size:34px}
-  .f-b{margin:14px 0 0}
+  .f-ward{grid-template-columns:minmax(0,1fr);padding:16px 16px 0;gap:22px}
+  .f-panel{max-width:none;min-width:0}
+  .f-stage{height:58svh;min-height:380px}
+  .f-panel h1{font-size:32px}
+  .f-in{display:none}
+  .f-tabs{margin-top:20px;gap:18px;overflow-x:auto}
+  .f-pane{flex-wrap:nowrap;overflow-x:auto;min-height:0;padding:14px 0 6px}
+  .f-pane button{flex:none}
+  .f-on{flex:none}
   .f-shop{padding:64px 16px 0}
   .f-grid{grid-template-columns:1fr 1fr;gap:30px 12px}
   .f-sz{display:none}
@@ -667,7 +713,7 @@ a{text-decoration:none}
   .f-visit dl>div{grid-template-columns:1fr;gap:4px}
   .f-foot{padding:22px 16px}
 }`;
-  return { css, body, js: "" };
+  return { css, body, js: WARDJS };
 }
 
 /* ============================================================
