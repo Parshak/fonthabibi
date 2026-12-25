@@ -8,7 +8,7 @@
 import { loadData, esc, useFont, cssStack, nearestWeight, kitPrompt, copyText } from "./fh-core.js?v=20261224a";
 import { buildPack, saveBytes, docx, pptx } from "./kit-pack.js?v=20261225f";
 import { openCV } from "./cv-kit.js?v=20261225f";
-import { BIZ } from "./site-content.js?v=20261224a";
+import { BIZ } from "./site-content.js?v=20261225g";
 import { openPrint } from "./print-kit.js?v=20261225f";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -71,7 +71,29 @@ function pickLooks(kits) {
     if (!seen.has(bucket)) seen.set(bucket, k);
   }
   const order = [1, 11, 6, 3, 8, 0, 5, 10, 2, 7, 4, 9];
-  return order.map((b) => seen.get(b)).filter(Boolean);
+  const looks = order.map((b) => seen.get(b)).filter(Boolean), used = new Set();
+  // Each look stands for a different kind of business, so each brings its own building.
+  for (const k of looks) { k.biz = k.ind.find((i) => BIZ[i] && !used.has(i)) || Object.keys(BIZ).find((i) => !used.has(i)) || k.ind[0]; used.add(k.biz); }
+  return looks;
+}
+
+/* ---------- one building per kind of business ---------- */
+let SCENES = { }, sceneNow = "shop";
+const slow = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || "")); };
+const sceneTag = (k, i) => { const t = k.biz === "realestate" ? "estate" : k.biz; return i === 0 || slow() || !SCENES[t] ? "shop" : t; };
+const sceneURL = (tag, g) => `/assets/3d/${tag}${g ? "-" + g : ""}.webp?v=20261225h`;
+const loaded = new Map();
+function preload(tag) {
+  if (!loaded.has(tag)) loaded.set(tag, Promise.all([null, ...GROUPS].map((g) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = sceneURL(tag, g); }))));
+  return loaded.get(tag);
+}
+function setScene(tag) {
+  if (tag === sceneNow) return;
+  sceneNow = tag;
+  $("#h3-stage img").src = sceneURL(tag);
+  GROUPS.forEach((g) => { const e = $(`.h3-tint[data-g="${g}"]`); e.style.webkitMaskImage = e.style.maskImage = `url(${sceneURL(tag, g)})`; });
+  const S = SCENES[tag].surfaces;
+  for (const key of ["sign", "board", "card", "screen"]) { const el = $(".s-" + key); el.hidden = !S[key]; if (S[key]) place(el, S[key].quad); }
 }
 
 /* ---------- drawing one look ---------- */
@@ -87,7 +109,7 @@ function fitAll() {
 }
 function show(first) {
   const k = LOOKS[at], v = k.V, t = k.G.tokens, P = palette(t);
-  const biz = k.ind[0], b = BIZ[biz] || BIZ.restaurant, name = typed || b.name;
+  const biz = k.biz, b = BIZ[biz] || BIZ.restaurant, name = typed || b.name;
   const D = IDX.get(v.d), B = IDX.get(v.b), U = IDX.get(v.u), dw = nearestWeight(D, v.dw || 700);
   [[D, [dw]], [B, [400, 600]], [U, [400, 700]]].forEach(([f, w]) => useFont(f, w));
   const fd = `font-family:${cssStack(D, v.d)};font-weight:${dw}`, fb = `font-family:${cssStack(B, v.b)}`, fu = `font-family:${cssStack(U, v.u)}`;
@@ -114,9 +136,20 @@ function show(first) {
     const face = `${dw} 88px "${v.d}"`;
     if (document.fonts && document.fonts.load) document.fonts.load(face, name).then(fitAll).catch(() => {});
   };
-  const mine = ++turn;
-  if (first) paint();
-  else { document.querySelectorAll(".h3-surf").forEach((e) => e.classList.add("out")); setTimeout(() => { if (mine === turn) paint(); }, 240); }
+  const mine = ++turn, tag = sceneTag(k, at), st = $("#h3-stage");
+  if (first && tag === sceneNow) paint();
+  else if (tag === sceneNow) { document.querySelectorAll(".h3-surf").forEach((e) => e.classList.add("out")); setTimeout(() => { if (mine === turn) paint(); }, 240); }
+  else {
+    // A new building: fade the old one out, bring the new one in once its pictures are here.
+    st.classList.add("swap");
+    Promise.all([preload(tag), new Promise((ok) => setTimeout(ok, 260))]).then(() => {
+      if (mine !== turn) return;
+      setScene(tag); paint();
+      requestAnimationFrame(() => requestAnimationFrame(() => st.classList.remove("swap")));
+    });
+  }
+  // Have the next building ready before it is asked for.
+  const nx = LOOKS[(at + 1) % LOOKS.length]; if (nx) { const nt = sceneTag(nx, (at + 1) % LOOKS.length); if (nt !== "shop") setTimeout(() => preload(nt), 900); }
 }
 
 function resize() {
@@ -126,15 +159,16 @@ function stopAuto() { if (auto) { clearInterval(auto); auto = null; } }
 
 async function start() {
   if (!root) return;
-  const [meta, fonts, voices, grounds, kits, geo] = await Promise.all([...["meta", "fonts", "voices", "grounds", "kits"].map(loadData), fetch("/assets/3d/shop.json?v=20261224a").then((r) => r.json())]);
+  const [meta, fonts, voices, grounds, kits, geo] = await Promise.all([...["meta", "fonts", "voices", "grounds", "kits"].map(loadData), fetch("/assets/3d/scenes.json?v=20261225h").then((r) => r.json())]);
+  SCENES = geo;
   IND = Object.fromEntries(meta.industries.map((i) => [i.id, i.label]));
   IDX = new Map(fonts.fonts.map((f) => [f.n, f]));
   const V = new Map(voices.voices.map((v) => [v.id, v])), G = new Map(grounds.grounds.map((g) => [g.id, g]));
   LOOKS = pickLooks(kits.kits.map((k) => ({ ...k, V: V.get(k.v), G: G.get(k.g) })).filter((k) => k.V && k.G));
   const st = $("#h3-stage");
-  st.insertAdjacentHTML("beforeend", GROUPS.map((g) => `<div class="h3-tint" data-g="${g}" style="-webkit-mask-image:url(/assets/3d/shop-${g}.webp?v=20261224a);mask-image:url(/assets/3d/shop-${g}.webp?v=20261224a)"></div>`).join("")
+  st.insertAdjacentHTML("beforeend", GROUPS.map((g) => `<div class="h3-tint" data-g="${g}" style="-webkit-mask-image:url(/assets/3d/shop-${g}.webp?v=20261225h);mask-image:url(/assets/3d/shop-${g}.webp?v=20261225h)"></div>`).join("")
     + `<div class="h3-world"><div class="h3-surf print s-sign"></div><div class="h3-surf print s-board"></div><div class="h3-surf print s-card"></div><div class="h3-surf s-screen"></div></div>`);
-  for (const key of ["sign", "board", "card", "screen"]) place($(".s-" + key), geo.surfaces[key].quad);
+  for (const key of ["sign", "board", "card", "screen"]) place($(".s-" + key), geo.shop.surfaces[key].quad);
   resize(); addEventListener("resize", resize);
   // Fonts arrive after the words are set: fit the sign and card again when they do.
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
@@ -152,7 +186,7 @@ async function start() {
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-get]"); if (!b) return;
     stopAuto();
-    const k = LOOKS[at], biz = k.ind[0], s = BIZ[biz] || {}, name = typed || s.name;
+    const k = LOOKS[at], biz = k.biz, s = BIZ[biz] || {}, name = typed || s.name;
     const site = { name, h: s.tagline, p: s.intro, note: IND[biz] || "" };
     const file = (name || "My look").replace(/[\\/:*?"<>|]+/g, " ").trim();
     const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -169,7 +203,7 @@ async function start() {
     if (!e.target.closest("[data-copy]")) return;
     stopAuto();
     const k = LOOKS[at];
-    copyText(kitPrompt(k.V, k.G, IDX, IND[k.ind[0]] || ""));
+    copyText(kitPrompt(k.V, k.G, IDX, IND[k.biz] || ""));
     $("#h3-got").textContent = "Copied. Paste it into ChatGPT, Claude or your AI builder as your first message.";
   });
   // A menu link such as /?make=cv points at one tile.
@@ -186,7 +220,7 @@ async function start() {
   root.addEventListener("click", (e) => {
     const b = e.target.closest("[data-print]"); if (!b) return;
     stopAuto();
-    const k = LOOKS[at], biz = k.ind[0], s = BIZ[biz] || {};
+    const k = LOOKS[at], biz = k.biz, s = BIZ[biz] || {};
     openPrint(b.dataset.print, k, IDX, { name: typed || s.name, typed: !!typed, label: IND[biz] || "", biz: s });
   });
   // The "more looks" section below uses the same name.

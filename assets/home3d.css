@@ -37,6 +37,9 @@
 .h3-surf{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .25s ease;backface-visibility:hidden}
 .h3-surf.print{mix-blend-mode:multiply}
 .h3-surf.out{opacity:0}
+.h3-surf[hidden]{display:none}
+.h3-stage>img,.h3-tint,.h3-world{transition:opacity .26s ease,background-color .7s ease}
+.h3-stage.swap>img,.h3-stage.swap .h3-tint,.h3-stage.swap .h3-world{opacity:0}
 .h3-surf *{margin:0}
 
 /* Shop sign */
