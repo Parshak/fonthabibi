@@ -100,6 +100,7 @@ export const countLayouts = () => Object.values(PARTS).reduce((n, list) => n * l
 
 /* Named starting points, so a beginner picks a whole design at once. */
 export const PRESETS = [
+  { id: "world", name: "3D World", nav: "bar", hero: "scene", scene: "world", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain", style: "clean" },
   { id: "street", name: "3D Street", nav: "pill", hero: "scene", about: "side", services: "cards", gallery: "grid", contact: "split", finish: "plain", style: "clean" },
   { id: "street2", name: "3D Corner", nav: "bar", hero: "scene", about: "facts", services: "menu", gallery: "mosaic", contact: "banner", finish: "bands", style: "pop" },
   { id: "street3", name: "3D Sketchbook", nav: "center", hero: "scene", about: "card", services: "chips", gallery: "grid", contact: "card", finish: "plain", style: "hand" },
@@ -152,7 +153,7 @@ const OWN = {
 // What the first screen is built around, from studying real sites of each kind:
 // a restaurant shows hours and address, a trade shows the phone number, a gym its numbers.
 const OWN2 = {
-  restaurant: { lead: "hours", scene: "world" }, bakery: { lead: "hours" }, grocery: { lead: "hours", dock: "cta" },
+  restaurant: { lead: "hours" }, bakery: { lead: "hours" }, grocery: { lead: "hours", dock: "cta" },
   barber: { lead: "badges", dock: "cta", strip: "badges" }, beauty: { lead: "none", dock: "cta" }, fitness: { lead: "badges", dock: "cta" },
   medical: { lead: "phone", dock: "cta" }, finance: { lead: "none", contact: "form" }, realestate: { lead: "none", contact: "form", dock: "cta" },
   trades: { lead: "phone", dock: "cta", contact: "form", strip: "badges" }, automotive: { lead: "phone", dock: "cta" }, tech: { lead: "none" },
@@ -338,7 +339,8 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const pick = (part, fb) => (PARTS[part].some(([id]) => id === L[part]) ? L[part] : fb);
   const scenePos = pick("scene", "right"), TOP = has("phone") ? pick("top", "none") : "none", STRIP = pick("strip", "none");
   const LEAD = pick("lead", "none"), DOCK = pick("dock", "none");
-  const WORLD = heroKind === "scene" && scenePos === "world" && scene.world ? scene.world : null;
+  const WORLD = heroKind === "scene" && (scenePos === "world" || L.own) && scene.world ? scene.world : null;
+  const WENV = WORLD ? (["day", "yard", "suburb"].includes(WORLD.meta.env) ? "day" : "eve") : "";
   const leadHTML = {
     none: "",
     phone: has("phone") ? `<a class="bigcall" href="tel:${tel(c.phone)}"><small>Call now</small>${h(c.phone)}</a>` : "",
@@ -376,14 +378,14 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   let worldHTML = "";
   if (WORLD) {
     const q = WORLD.meta.surfaces.sign, WW = WORLD.meta.w || 2400, WH = WORLD.meta.h || 1350;
-    const sw = Math.round(120 * q.aspect), m3 = matrix3d(q.quad.map(([x, y]) => [x * WW / 1600, y * WH / 1280]), sw, 120);
-    const fx = (q.quad[0][0] + q.quad[1][0]) / 2;
-    worldHTML = `<div class="wscene" data-w="${WW}" data-h="${WH}" data-fx="${fx.toFixed(3)}" style="width:${WW}px;height:${WH}px" role="img" aria-label="${h(name)} on a street at dusk, in 3D"><img src="${h(WORLD.base)}.webp" alt="" width="${WW}" height="${WH}"><i style="background:${t.accent};-webkit-mask-image:url(${h(WORLD.base)}-accent.webp);mask-image:url(${h(WORLD.base)}-accent.webp)"></i><div class="sf" data-fit="84" style="width:${sw}px;height:120px;transform:${m3};color:#2a2030"><b>${h(name)}</b></div></div><div class="shade"></div>`;
+    const sw = q ? Math.round(120 * q.aspect) : 0, m3 = q ? matrix3d(q.quad.map(([x, y]) => [x * WW / 1600, y * WH / 1280]), sw, 120) : "";
+    const fx = q ? (q.quad[0][0] + q.quad[1][0]) / 2 : 0.6;
+    worldHTML = `<div class="wscene" data-w="${WW}" data-h="${WH}" data-fx="${fx.toFixed(3)}" style="width:${WW}px;height:${WH}px" role="img" aria-label="${h(name)}, a 3D picture of the place"><img src="${h(WORLD.base)}.webp" alt="" width="${WW}" height="${WH}"><i style="background:${t.accent};-webkit-mask-image:url(${h(WORLD.base)}-accent.webp);mask-image:url(${h(WORLD.base)}-accent.webp)"></i>${q ? `<div class="sf" data-fit="84" style="width:${sw}px;height:120px;transform:${m3};color:#2a2030"><b>${h(name)}</b></div>` : ""}</div><div class="shade"></div>`;
   }
-  const worldJS = WORLD ? `<script>(function(){var s=document.querySelector('.wscene');if(!s)return;var p=s.parentNode,W=+s.dataset.w,H=+s.dataset.h,fx=+s.dataset.fx;function k(){var cw=p.clientWidth,ch=p.clientHeight,z=Math.max(cw/W,ch/H)*(cw<700?1.06:1),x=Math.min(0,Math.max(cw-W*z,cw*(cw<700?.5:.62)-fx*W*z)),y=(ch-H*z)*(cw<700?1:.45);s.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(p);else addEventListener('resize',k);function fit(){var e=s.querySelector('.sf'),b=e.firstElementChild,z=84;b.style.fontSize=z+'px';while(z>10&&b.scrollWidth>e.clientWidth-14){z-=2;b.style.fontSize=z+'px'}}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
+  const worldJS = WORLD ? `<script>(function(){var s=document.querySelector('.wscene');if(!s)return;var p=s.parentNode,W=+s.dataset.w,H=+s.dataset.h,fx=+s.dataset.fx;function k(){var cw=p.clientWidth,ch=p.clientHeight,z=Math.max(cw/W,ch/H)*(cw<700?1.06:1),x=Math.min(0,Math.max(cw-W*z,cw*(cw<700?.5:.62)-fx*W*z)),y=(ch-H*z)*(cw<700?1:.45);s.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(p);else addEventListener('resize',k);function fit(){var e=s.querySelector('.sf');if(!e)return;var b=e.firstElementChild,z=84;b.style.fontSize=z+'px';while(z>10&&b.scrollWidth>e.clientWidth-14){z-=2;b.style.fontSize=z+'px'}}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const sceneJS = WORLD ? worldJS : heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&((b.className=='wrap'?b.scrollWidth>b.clientWidth:b.scrollWidth>e.clientWidth-14)||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const hero = {
-    scene: WORLD ? `<section class="hero hero-world" id="top">${worldHTML}<div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div></div></section>` : `<section class="hero hero-scene pos-${scenePos === "world" ? "right" : scenePos}" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
+    scene: WORLD ? `<section class="hero hero-world w-${WENV}" id="top">${worldHTML}<div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div></div></section>` : `<section class="hero hero-scene pos-${scenePos === "world" ? "right" : scenePos}" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
     split: `<section class="hero hero-split" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${photos.hero?.src || preview ? heroImg("pic") : `<div class="pic mono" aria-hidden="true">${h(initials(name))}</div>`}</div></section>`,
     cover: noHero ? `<section class="hero hero-cover solid" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta.replace('class="btn"', 'class="btn inv"')}</div></div></section>` : `<section class="hero hero-cover" id="top">${heroImg("bg")}<div class="shade"></div><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}</div></div></section>`,
     type: `<section class="hero hero-type" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div></section>`,
@@ -550,6 +552,10 @@ h3{font-size:20px;line-height:1.25}
 .wscene .sf{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;mix-blend-mode:multiply}
 .wscene .sf b{display:block;max-width:100%;font:var(--w-display) 84px/1 var(--f-display);white-space:nowrap;letter-spacing:-.01em;padding:0 8px}
 .hero-world .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,11,44,.62) 0,rgba(9,11,44,.28) 30%,rgba(9,11,44,0) 52%),linear-gradient(90deg,rgba(9,11,44,.5),rgba(9,11,44,0) 58%)}
+.hero-world.w-day{background:#5f9be0}
+.hero-world.w-day .shade{background:linear-gradient(180deg,rgba(16,52,110,.6) 0,rgba(16,52,110,.3) 30%,rgba(16,52,110,0) 52%),linear-gradient(90deg,rgba(16,52,110,.5),rgba(16,52,110,0) 58%)}
+.hero-world.w-day h1,.hero-world.w-day .lead{text-shadow:0 2px 20px rgba(10,40,90,.6)}
+.hero-world.w-day .kicker{color:#fff}
 .hero-world .in{padding-top:clamp(120px,17vh,190px);padding-bottom:40px}
 .hero-world .txt{max-width:600px}
 .hero-world h1{color:#fff;text-shadow:0 2px 24px rgba(9,11,44,.55)}
@@ -824,6 +830,7 @@ form.ask small{color:var(--muted);font-size:13px}
   .hero-world h1{font-size:clamp(34px,9.6vw,48px)}
   .hero-world .lead{font-size:17px;margin-top:12px}
   .hero-world .btns{margin-top:auto}
+  .hero-world.w-day .shade{background:linear-gradient(180deg,rgba(16,52,110,.78) 0,rgba(16,52,110,.55) 36%,rgba(16,52,110,.1) 58%,rgba(16,52,110,0) 74%,rgba(16,52,110,.5) 100%)}
   .hero-world .shade{background:linear-gradient(180deg,rgba(9,11,44,.78) 0,rgba(9,11,44,.6) 36%,rgba(9,11,44,.12) 58%,rgba(9,11,44,0) 74%,rgba(9,11,44,.6) 100%)}
   .nav nav{display:none}
   .nav-center nav{display:flex;gap:16px;font-size:14px;flex-wrap:wrap;justify-content:center}
