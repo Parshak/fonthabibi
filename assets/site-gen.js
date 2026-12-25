@@ -12,6 +12,7 @@
    no scripts, no forms, no tracking. Calls and emails use tel: and
    mailto: links, directions open Google Maps.
    ============================================================ */
+import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL } from "./lettering.js?v=20261225a";
 import { cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
 
 export const PARTS = {
@@ -90,13 +91,14 @@ export const PARTS = {
     ["pop", "Bold poster with hard shadows"],
     ["soft", "Soft and modern"],
   ],
+  letter: LETTERINGS.map((l) => [l.id, l.label]),
   finish: [
     ["plain", "Clean"],
     ["bands", "Alternating bands"],
     ["lines", "Thin lines between parts"],
   ],
 };
-export const PART_LABEL = { nav: "Top bar", hero: "Top of the page", scene: "3D scene", lead: "Under the headline", dock: "On phones", top: "Notice bar", strip: "Band under the top", about: "About", services: "Services or menu", gallery: "Photos", contact: "Contact", style: "Art style", finish: "Finish" };
+export const PART_LABEL = { nav: "Top bar", hero: "Top of the page", scene: "3D scene", lead: "Under the headline", dock: "On phones", top: "Notice bar", strip: "Band under the top", about: "About", services: "Services or menu", gallery: "Photos", contact: "Contact", style: "Art style", letter: "Name lettering", finish: "Finish" };
 export const countLayouts = () => Object.values(PARTS).reduce((n, list) => n * list.length, 1);
 
 /* Named starting points, so a beginner picks a whole design at once. */
@@ -165,7 +167,7 @@ const OWN2 = {
 export function designFor(biz) {
   const d = OWN[biz]; if (!d) return PRESETS[0];
   const [nav, scene, top, strip, services, about, gallery, contact, finish, style, order] = d;
-  return { id: "own-" + biz, name: "Made for this business", own: biz, nav, hero: "scene", scene, top, strip, services, about, gallery, contact, finish, style, lead: "none", dock: "none", order: order.split(" "), ...OWN2[biz] };
+  return { id: "own-" + biz, name: "Made for this business", own: biz, nav, hero: "scene", scene, top, strip, services, about, gallery, contact, finish, style, lead: "none", dock: "none", letter: OWN_LETTER[biz] || "plain", order: order.split(" "), ...OWN2[biz] };
 }
 
 // Small seeded random, so "Show me another" is repeatable from its number.
@@ -319,6 +321,8 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const gallery = (photos.gallery || []).filter((p) => p && p.src);
   const hours = lines(c.hours);
   const name = c.name || "Your business";
+  const LET = letteringOf(L.letter || (L.own && OWN_LETTER[L.own]) || "plain");
+  const NM = LET.id === "plain" ? h(name) : `<span class="wm" data-i="${h(initials(name))}">${h(name)}</span>`;
   const has = (k) => Boolean(String(c[k] || "").trim());
   const links = [
     services.length && ["#services", c.servicesTitle || "Services"],
@@ -354,9 +358,9 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const topHTML = TOP === "call" ? `<div class="topbar"><div class="in"><span>${h(hours[0] || c.tagline || "")}</span><a href="tel:${tel(c.phone)}">Call ${h(c.phone)}</a></div></div>` : "";
   const noticeHTML = has("notice") ? `<div class="notice"><div class="in">${h(c.notice)}</div></div>` : "";
   const nav = {
-    bar: `<header class="nav nav-bar"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav>${cta.replace('class="btn"', 'class="btn sm"')}</div></header>`,
-    center: `<header class="nav nav-center"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav></div></header>`,
-    pill: `<header class="nav nav-pill"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav>${cta.replace('class="btn"', 'class="btn sm"')}</div></header>`,
+    bar: `<header class="nav nav-bar"><div class="in"><a class="logo" href="#top">${NM}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav>${cta.replace('class="btn"', 'class="btn sm"')}</div></header>`,
+    center: `<header class="nav nav-center"><div class="in"><a class="logo" href="#top">${NM}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav></div></header>`,
+    pill: `<header class="nav nav-pill"><div class="in"><a class="logo" href="#top">${NM}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav>${cta.replace('class="btn"', 'class="btn sm"')}</div></header>`,
   }[L.nav];
 
   const kicker = has("kicker") ? `<p class="kicker">${h(c.kicker)}</p>` : "";
@@ -374,8 +378,8 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
       return `<div class="sf sf-${id}" data-fit="${fit}" style="width:${w}px;height:${hh}px;transform:${matrix3d(q.quad, w, hh)}">${inner}</div>`;
     };
     sceneHTML = `<div class="scene" role="img" aria-label="${h(name)}, as a small 3D model"><img src="${h(scene.base)}.webp" alt="" width="1600" height="1280">${SCENE_GROUPS.map((k) => `<i style="background:${P[k]};-webkit-mask-image:url(${h(scene.base)}-${k}.webp);mask-image:url(${h(scene.base)}-${k}.webp)"></i>`).join("")}<div class="world" style="color:${pen}">${
-      put("sign", `<b>${h(name)}</b>`, 84)}${put("board", `<b class="wrap">${h(c.cta || "Open")}</b>`, 52)}${put("card", `<b>${h(name)}</b><small>${h(c.phone || c.email || "")}</small>`, 36)}${
-      S3.screen ? put("screen", `<b>${h(name)}</b>`, 30).replace('class="sf sf-screen"', `class="sf sf-screen" `).replace('style="', `style="background:${t.accent};color:${t.accentInk};`) : ""}</div></div>`;
+      put("sign", `<b>${NM}</b>`, 84)}${put("board", `<b class="wrap">${h(c.cta || "Open")}</b>`, 52)}${put("card", `<b>${NM}</b><small>${h(c.phone || c.email || "")}</small>`, 36)}${
+      S3.screen ? put("screen", `<b>${NM}</b>`, 30).replace('class="sf sf-screen"', `class="sf sf-screen" `).replace('style="', `style="background:${t.accent};color:${t.accentInk};`) : ""}</div></div>`;
   }
   // The full screen street: one wide picture that always covers the first screen, the accent
   // parts tinted, the name set on the lit sign, and the words on top of the picture.
@@ -390,9 +394,9 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
       const pw = Math.round(200 * pq.aspect), pm = matrix3d(pq.quad.map(([x, y]) => [x * WW / 1600, y * WH / 1280]), pw, 200);
       posterHTML = `<div class="sf poster" style="width:${pw}px;height:200px;transform:${pm};${photos.hero?.src ? "" : `background:${t.accent};color:#fff`}">${photos.hero?.src ? `<img src="${h(photos.hero.src)}" alt="${h(photos.hero.alt || name)}">` : `<b>${h(c.cta || name)}</b><small>${h(c.phone || c.email || "")}</small>`}</div>`;
     }
-    worldHTML = `<div class="wscene" data-w="${WW}" data-h="${WH}" data-fx="${fx.toFixed(3)}" data-pr="${pq ? Math.max(pq.quad[1][0], pq.quad[2][0]).toFixed(3) : 0}" style="width:${WW}px;height:${WH}px" role="img" aria-label="${h(name)}, a 3D picture of the place"><img src="${h(WORLD.base)}.webp" alt="" width="${WW}" height="${WH}"><i style="background:${t.accent};-webkit-mask-image:url(${h(WORLD.base)}-accent.webp);mask-image:url(${h(WORLD.base)}-accent.webp)"></i>${q ? `<div class="sf" data-fit="84" style="width:${sw}px;height:120px;transform:${m3};color:#2a2030"><b>${h(name)}</b></div>` : ""}${posterHTML}</div><div class="shade"></div>`;
+    worldHTML = `<div class="wscene" data-w="${WW}" data-h="${WH}" data-fx="${fx.toFixed(3)}" data-pr="${pq ? Math.max(pq.quad[1][0], pq.quad[2][0]).toFixed(3) : 0}" style="width:${WW}px;height:${WH}px" role="img" aria-label="${h(name)}, a 3D picture of the place"><img src="${h(WORLD.base)}.webp" alt="" width="${WW}" height="${WH}"><i style="background:${t.accent};-webkit-mask-image:url(${h(WORLD.base)}-accent.webp);mask-image:url(${h(WORLD.base)}-accent.webp)"></i>${q ? `<div class="sf" data-fit="84" style="width:${sw}px;height:120px;transform:${m3};color:#2a2030"><b>${NM}</b></div>` : ""}${posterHTML}</div><div class="shade"></div>`;
   }
-  const worldJS = WORLD ? `<script>(function(){var s=document.querySelector('.wscene');if(!s)return;var p=s.parentNode,W=+s.dataset.w,H=+s.dataset.h,fx=+s.dataset.fx,pr=+s.dataset.pr;function k(){var cw=p.clientWidth,ch=p.clientHeight,z=Math.max(cw/W,ch/H)*(cw<700?1.06:1),x=Math.min(0,Math.max(cw-W*z,cw*(cw<700?.5:.56)-fx*W*z)),y=(ch-H*z)*(cw<700?1:.45);if(pr&&cw>=700)x=Math.max(cw-W*z,Math.min(x,cw-18-pr*W*z));s.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(p);else addEventListener('resize',k);function fit(){var e=s.querySelector('.sf:not(.poster)');if(!e)return;var b=e.firstElementChild,z=84;b.style.fontSize=z+'px';while(z>10&&b.scrollWidth>e.clientWidth-14){z-=2;b.style.fontSize=z+'px'}}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
+  const worldJS = WORLD ? `<script>(function(){var s=document.querySelector('.wscene');if(!s)return;var p=s.parentNode,W=+s.dataset.w,H=+s.dataset.h,fx=+s.dataset.fx,pr=+s.dataset.pr;function k(){var cw=p.clientWidth,ch=p.clientHeight,z=Math.max(cw/W,ch/H)*(cw<700?1.06:1),x=Math.min(0,Math.max(cw-W*z,cw*(cw<700?.5:.56)-fx*W*z)),y=(ch-H*z)*(cw<700?1:.45);if(pr&&cw>=700)x=Math.max(cw-W*z,Math.min(x,cw-18-pr*W*z));s.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(p);else addEventListener('resize',k);function fit(){var e=s.querySelector('.sf:not(.poster)');if(!e)return;var b=e.firstElementChild,z=84;b.style.fontSize=z+'px';while(z>10&&(b.scrollWidth>e.clientWidth-14||b.scrollHeight>e.clientHeight-4)){z-=2;b.style.fontSize=z+'px'}}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const sceneJS = WORLD ? worldJS : heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&((b.className=='wrap'?b.scrollWidth>b.clientWidth:b.scrollWidth>e.clientWidth-14)||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const hero = {
     scene: WORLD ? `<section class="hero hero-world w-${WENV}" id="top">${worldHTML}<div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div></div></section>` : `<section class="hero hero-scene pos-${scenePos === "world" ? "right" : scenePos}" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
@@ -488,7 +492,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const SEC = { services: servicesHTML, extra: extraHTML, about, gallery: galleryHTML, contact: faqHTML + contact };
   const ORDER = Array.isArray(L.order) && L.order.length ? [...L.order.filter((k) => k in SEC), ...Object.keys(SEC).filter((k) => !L.order.includes(k))] : Object.keys(SEC);
   const year = new Date().getFullYear();
-  const footer = `<footer class="foot"><div class="in"><span class="logo">${h(name)}</span><span>© ${year} ${h(name)}</span></div></footer>`;
+  const footer = `<footer class="foot"><div class="in"><span class="logo">${NM}</span><span>© ${year} ${h(name)}</span></div></footer>`;
 
   const fav = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${t.accent}"/><text x="32" y="43" font-family="Arial,sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="${t.accentInk}">${initials(name).replace(/[<&]/g, "")}</text></svg>`)}`;
   const desc = `${c.tagline || ""}. ${c.intro || ""}`.trim();
@@ -506,7 +510,7 @@ ${photos.hero?.src && !preview ? `<meta property="og:image" content="${h(photos.
 <link rel="icon" href="${fav}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="${h(voiceImportURL(v, idx))}" rel="stylesheet">${STYLE === "hand" ? `\n<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">` : ""}
+<link href="${h(voiceImportURL(v, idx))}" rel="stylesheet">${STYLE === "hand" ? `\n<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">` : ""}${LET.font ? `\n<link href="${h(letterFontURL(LET))}" rel="stylesheet">` : ""}
 <style>
 :root{
   --bg:${t.bgHex};--surface:${t.surface};--ink:${t.ink};--muted:${t.muted};--accent:${t.accent};--accent-ink:${t.accentInk};--line:${t.border};
@@ -844,8 +848,11 @@ form.ask small{color:var(--muted);font-size:13px}
 .foot .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .foot .logo{color:var(--ink);font-size:18px}
 /* art style */${styleCSS}
+/* name lettering */${letterCSS(LET)}${LET.head ? `\nh1{font-family:'${LET.font}',var(--f-display);font-weight:${LET.w || 400};letter-spacing:0}` : ""}
+.foot .logo .wm{font-size:1em}
 /* phones */
 @media (max-width:820px){
+  .nav .logo .wm{font-size:${(Math.min(LET.size || 1, 1.15) * .8).toFixed(2)}em}${LET.deco === "stars" ? `\n  .nav .logo .wm::before,.nav .logo .wm::after{display:none}` : ""}
   .hero-world{min-height:100svh}
   .hero-world .in{display:flex;flex-direction:column;min-height:100svh;padding-top:124px;padding-bottom:26px}
   .has-world .nav-center .in{flex-direction:column;align-items:flex-start;gap:6px}

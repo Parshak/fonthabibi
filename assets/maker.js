@@ -8,9 +8,10 @@
      .zip with a "website" folder to drag into Cloudflare, plus a
      step-by-step guide and a save file to come back later.
    ============================================================ */
-import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
+import { loadData, esc, flash, cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
+import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL, drawLogo } from "./lettering.js?v=20261225a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225p";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225u";
 import { BIZ } from "./site-content.js?v=20261225g";
 
 /* Payment: put the checkout link here when it is ready (for example a
@@ -207,10 +208,41 @@ const XHELP = {
   plans: ["Packages and prices", "One per line: Name | price | what is included; split; like; this."],
 };
 const field = ([k, label, small, kind]) => `<label class="field"><span>${esc(label)}</span>${small ? `<small>${esc(small)}</small>` : ""}${kind === "area" ? `<textarea data-k="${k}" rows="3">${esc(S.c[k] || "")}</textarea>` : `<input data-k="${k}" value="${esc(S.c[k] || "")}" autocomplete="off">`}</label>`;
+/* ---------- the name, lettered ---------- */
+const curLetter = () => (S.layout && (S.layout.letter || (S.layout.own && OWN_LETTER[S.layout.own]))) || "plain";
+function kitFont() {            // the look's own fonts, so the plain lettering and the logo match the preview
+  const k = kitOf(S), url = voiceImportURL(k.V, IDX);
+  if (url && ![...document.querySelectorAll("link[data-kitfont]")].some((l) => l.dataset.kitfont === url)) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = url; l.dataset.kitfont = url; document.head.append(l); }
+  return { stack: cssStack(IDX.get(k.V.d), k.V.d), weight: k.V.dw || 700, t: k.G.tokens };
+}
+function letterSetup() {
+  if (document.getElementById("lt-css")) return;
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = letterFontURL(LETTERINGS); document.head.append(l);
+  const st = document.createElement("style"); st.id = "lt-css"; st.textContent = LETTERINGS.map((x) => letterCSS(x, `.lt[data-letter="${x.id}"] .wm`)).join("\n"); document.head.append(st);
+}
+function lettersHTML() {
+  letterSetup();
+  const f = kitFont(), cur = curLetter(), nm = S.c.name || "Your business";
+  const ini = (nm.match(/[\p{L}\p{N}]+/gu) || ["?"]).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+  return `<div class="group letters"><h3>How your name is written</h3><p>Pick a lettering for your name. It goes on the top of your site and on the 3D sign. Some also change the big headline.</p>
+    <div class="lt-grid" id="letters" style="--accent:${f.t.accent};--accent-ink:${f.t.accentInk};--ink:${f.t.ink};--bg:${f.t.bgHex};--f-display:${esc(f.stack)};--w-display:${f.weight}">
+      ${LETTERINGS.map((x) => `<button type="button" class="lt" data-letter="${x.id}" aria-pressed="${x.id === cur}" title="${esc(x.label)}"><span class="box"><span class="wm" data-i="${esc(ini)}">${esc(nm)}</span></span><small>${esc(x.label)}</small></button>`).join("")}
+    </div>
+    <div class="lt-save"><button type="button" class="btn-2" id="logo-png">Save my name as a logo (PNG)</button><button type="button" class="btn-2" id="logo-png-bg">Logo on my color</button></div>
+  </div>`;
+}
+async function saveLogo(withBg) {
+  const f = kitFont(), t = f.t, s = letteringOf(curLetter());
+  const fam = f.stack.split(",")[0].replace(/["']/g, "").trim();
+  const cv = await drawLogo(s, S.c.name || "Your business", { ink: t.ink, accent: t.accent, accentInk: t.accentInk, bg: t.bgHex, family: fam, weight: f.weight }, { fill: withBg ? t.bgHex : null });
+  cv.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${slugName(S.c.name)}-logo${withBg ? "-color" : ""}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png");
+}
 function renderWords() {
   const c = S.c;
   $("#form-words").innerHTML = `
-    ${FIELDS.map(field).join("")}
+    ${FIELDS.slice(0, 1).map(field).join("")}
+    ${lettersHTML()}
+    ${FIELDS.slice(1).map(field).join("")}
     <div class="group"><h3>${esc("Services, menu or prices")}</h3><p>Name, a short line, and a price if you want one. Leave a row empty to hide it.</p>
       <label class="field"><span>Heading</span><input data-k="servicesTitle" value="${esc(c.servicesTitle)}"></label>
       <div id="svc">${c.services.map((s, i) => `<div class="svc-row" data-i="${i}"><input data-s="0" value="${esc(s[0])}" placeholder="Name" aria-label="Service name"><input data-s="1" value="${esc(s[1])}" placeholder="Short line" aria-label="Short description"><input data-s="2" value="${esc(s[2] || "")}" placeholder="Price" aria-label="Price"><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join("")}</div>
@@ -235,6 +267,7 @@ function renderWords() {
 function onWords(e) {
   const t = e.target;
   if (t.dataset.k) S.c[t.dataset.k] = t.value;
+  if (t.dataset.k === "name") document.querySelectorAll("#letters .wm").forEach((w) => { w.textContent = t.value || "Your business"; });
   const row = t.closest(".svc-row");
   if (row && t.dataset.s != null) S.c.services[row.dataset.i][t.dataset.s] = t.value;
   const fr = t.closest(".facts-row");
@@ -352,7 +385,7 @@ async function exportZip() {
   (S.photos.gallery || []).forEach((g, i) => { const p = `images/photo-${i + 1}.jpg`; put(p, g.src); photos.gallery.push({ src: p, alt: `${S.c.name} photo ${i + 1}` }); });
   // The 3D scene travels with the site as seven small pictures.
   let sceneBase = null, worldBase = null;
-  if (S.layout.hero === "scene" && S.layout.scene === "world" && sceneOf(S.biz)?.world) {
+  if (S.layout.hero === "scene" && (S.layout.scene === "world" || S.layout.own) && sceneOf(S.biz)?.world) {
     const tag = sceneFor(S.biz), fs = worldFiles(tag);
     const got = await Promise.all(fs.map((f) => fetch(`/assets/3d/${f}`).then((r) => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })));
     fs.forEach((f, i) => files.push({ name: `${folder}/website/images/${f.replace("w-" + tag, "street")}`, data: new Uint8Array(got[i]) }));
@@ -416,8 +449,11 @@ function wire() {
     if (rg) { S.photos.gallery.splice(Number(rg.dataset.rmGal), 1); save(); renderPhotos(); refresh(); return; }
     const sz = e.target.closest("[data-size]");
     if (sz) { $$("[data-size]").forEach((x) => x.setAttribute("aria-pressed", x === sz)); $("#pv-frame").classList.toggle("phone", sz.dataset.size === "phone"); return; }
-    if (e.target.id === "kit-prev" || e.target.id === "kit-next") { S.kit += e.target.id === "kit-next" ? 1 : -1; save(); refresh(true); return; }
-    if (e.target.id === "shuffle") { S.layout = randomLayout(Date.now() % 100000); save(); renderParts(); refresh(true); return; }
+    if (e.target.id === "kit-prev" || e.target.id === "kit-next") { S.kit += e.target.id === "kit-next" ? 1 : -1; save(); renderWords(); refresh(true); return; }
+    const lt = e.target.closest("[data-letter]");
+    if (lt) { S.layout = { ...S.layout, letter: lt.dataset.letter, name: "My design" }; save(); document.querySelectorAll("#letters .lt").forEach((x) => x.setAttribute("aria-pressed", x === lt)); renderParts(); refresh(true); return; }
+    if (e.target.id === "logo-png" || e.target.id === "logo-png-bg") { saveLogo(e.target.id === "logo-png-bg").then(() => flash(e.target, "Saved")).catch(() => toast("The logo could not be saved. Try again.")); return; }
+    if (e.target.id === "shuffle") { S.layout = randomLayout(Date.now() % 100000); save(); renderParts(); renderWords(); refresh(true); return; }
     if (e.target.id === "download") {
       if (PAY.url) { window.open(PAY.url, "_blank", "noopener"); return; }
       exportZip().then(() => { flash(e.target, "Downloaded"); toast("Downloaded. Open the .zip and follow the steps below."); }).catch(() => toast("The download did not finish. Check your connection and press it again.")); return;
@@ -428,7 +464,7 @@ function wire() {
   document.addEventListener("input", (e) => { if (e.target.closest("#form-words")) onWords(e); });
   document.addEventListener("change", (e) => {
     const sel = e.target.closest("[data-part]");
-    if (sel) { S.layout = { ...S.layout, [sel.dataset.part]: sel.value, name: "My design" }; save(); refresh(true); return; }
+    if (sel) { S.layout = { ...S.layout, [sel.dataset.part]: sel.value, name: "My design" }; save(); if (sel.dataset.part === "letter") renderWords(); refresh(true); return; }
     const f = e.target.closest("[data-file]");
     if (f) { addPhotos(f.dataset.file, f.files); f.value = ""; return; }
     if (e.target.id === "open-file" && e.target.files[0]) openFile(e.target.files[0]);
