@@ -10,7 +10,7 @@
    ============================================================ */
 import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles } from "./site-gen.js?v=20261225g";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, designFor } from "./site-gen.js?v=20261225j";
 import { BIZ } from "./site-content.js?v=20261225g";
 
 /* Payment: put the checkout link here when it is ready (for example a
@@ -23,7 +23,7 @@ const DFY = { price: "", contact: "" };
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const KEY = "fh-maker-v1";
+const KEY = "fh-maker-v3";
 let IDX, VOICES, GROUNDS, KITS, IND = {};
 let S = null; // the visitor's website
 let designSeed = 1;
@@ -53,6 +53,8 @@ const kitsFor = (biz) => {
   return list.length ? list : KITS;
 };
 const kitOf = (s) => { const list = kitsFor(s.biz); return list[((s.kit % list.length) + list.length) % list.length]; };
+// The first question on the short contact form, per kind of business.
+const ASK = { realestate: "Address of the property you want valued", trades: "What needs fixing or building?", wedding: "Your date and number of guests", travel: "Where and when do you want to go?", finance: "What do you need help with?", education: "Which class, and what year is the student in?", agency: "Tell us about the project", portfolio: "Tell me about the project" };
 const sampleWords = (biz) => {
   const b = BIZ[biz] || BIZ.portfolio;
   return {
@@ -60,6 +62,7 @@ const sampleWords = (biz) => {
     servicesTitle: b.servicesTitle, services: b.s.map((x) => [...x]),
     aboutTitle: b.aboutTitle, about: b.about, facts: b.facts.map((x) => [...x]),
     galleryTitle: "Gallery", contactTitle: "Get in touch",
+    formAsk: ASK[biz] || "What do you need?",
     extraKind: b.x?.[0] || "", extraTitle: b.x?.[1] || "", extra: b.x?.[2] || "",
     phone: "0400 000 000", email: "hello@example.com", address: "1 Example Street, Your Suburb", hours: b.hours,
     instagram: "", facebook: "", tiktok: "",
@@ -105,7 +108,7 @@ function pickBiz(id, opts = {}) {
   if (opts.name) S.c.name = opts.name;
   if (opts.kit) { const i = kitsFor(id).findIndex((k) => k.id === opts.kit); if (i >= 0) { S.lockKit = i; S.kit = i; } }
   // Straight to a finished site: one click and it is on screen. Other designs are one press away.
-  if (!S.layout) { S.layout = PRESETS[0]; first = true; }
+  if (!S.layout) { S.layout = designFor(S.biz); first = true; }
   save();
   renderBiz();
   go(3);
@@ -116,7 +119,7 @@ let first = false;
 /* ---------- step 2 ---------- */
 function designList(more) {
   const lock = Number.isInteger(S.lockKit) ? S.lockKit : null;
-  if (!more) { designSeed = 1; return PRESETS.map((p, i) => ({ layout: p, kit: lock ?? i })); }
+  if (!more) { designSeed = 1; return [designFor(S.biz), ...PRESETS].map((p, i) => ({ layout: p, kit: lock ?? i })); }
   const out = [];
   for (let i = 0; i < 12; i++) { const seed = designSeed++ * 7919 + i; out.push({ layout: randomLayout(seed), kit: lock ?? 12 + seed }); }
   return out;

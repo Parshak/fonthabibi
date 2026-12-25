@@ -29,6 +29,33 @@ export const PARTS = {
     ["editorial", "Magazine style"],
     ["stack", "Photo first, words below"],
   ],
+  scene: [
+    ["right", "3D scene on the right"],
+    ["left", "3D scene on the left"],
+    ["center", "3D scene in the middle, words above"],
+  ],
+  lead: [
+    ["none", "Headline and buttons only"],
+    ["phone", "Phone number as big as the headline"],
+    ["hours", "Hours and address under the headline"],
+    ["badges", "Your three numbers as badges"],
+  ],
+  dock: [
+    ["none", "No bar on phones"],
+    ["cta", "Main button fixed at the bottom on phones"],
+  ],
+  top: [
+    ["none", "No notice bar"],
+    ["call", "Notice bar with your phone number"],
+  ],
+  strip: [
+    ["none", "Nothing under the top"],
+    ["hours", "Open now, phone and address"],
+    ["actions", "Three big buttons"],
+    ["stats", "Your three numbers"],
+    ["ticker", "Moving band of what you offer"],
+    ["badges", "Row of short proofs"],
+  ],
   about: [
     ["side", "Photo and story"],
     ["statement", "One big sentence"],
@@ -52,6 +79,7 @@ export const PARTS = {
     ["banner", "Big color banner"],
     ["card", "One centered card"],
     ["map", "Directions first"],
+    ["form", "A short form that opens an email to you"],
   ],
   style: [
     ["clean", "Clean and simple"],
@@ -66,7 +94,7 @@ export const PARTS = {
     ["lines", "Thin lines between parts"],
   ],
 };
-export const PART_LABEL = { nav: "Top bar", hero: "Top of the page", about: "About", services: "Services or menu", gallery: "Photos", contact: "Contact", style: "Art style", finish: "Finish" };
+export const PART_LABEL = { nav: "Top bar", hero: "Top of the page", scene: "3D scene", lead: "Under the headline", dock: "On phones", top: "Notice bar", strip: "Band under the top", about: "About", services: "Services or menu", gallery: "Photos", contact: "Contact", style: "Art style", finish: "Finish" };
 export const countLayouts = () => Object.values(PARTS).reduce((n, list) => n * list.length, 1);
 
 /* Named starting points, so a beginner picks a whole design at once. */
@@ -89,6 +117,53 @@ export const PRESETS = [
   { id: "bold", name: "Bold Block", nav: "pill", hero: "panel", about: "card", services: "steps", gallery: "mosaic", contact: "banner", finish: "lines", style: "pop" },
   { id: "notice", name: "Noticeboard", nav: "bar", hero: "editorial", about: "side", services: "chips", gallery: "grid", contact: "map", finish: "bands", style: "hand" },
 ];
+
+/* A design made for each kind of business: the order of the parts, the bar and band
+   at the top, where the 3D scene sits and the art style all follow what that kind of
+   site needs first (a menu for a restaurant, homes for an agent, classes for a gym). */
+const OWN = {
+  //            nav       scene     top     strip      services about        gallery   contact   finish   style      order
+  restaurant: ["center", "center", "none", "hours",   "rows",  "statement", "mosaic", "split",  "lines", "vintage", "extra about gallery services contact"],
+  bakery:     ["pill",   "right",  "none", "ticker",  "chips", "side",      "grid",   "card",   "plain", "hand",    "services extra about gallery contact"],
+  grocery:    ["bar",    "left",   "call", "actions", "cards", "facts",     "grid",   "map",    "bands", "pop",     "extra services about gallery contact"],
+  barber:     ["bar",    "right",  "none", "hours",   "menu",  "card",      "strip",  "split",  "lines", "pop",     "services extra gallery about contact"],
+  beauty:     ["center", "center", "none", "none",    "cards", "statement", "mosaic", "card",   "plain", "soft",    "services extra gallery about contact"],
+  fitness:    ["pill",   "left",   "none", "stats",   "steps", "side",      "mosaic", "banner", "bands", "pop",     "extra services about gallery contact"],
+  medical:    ["bar",    "right",  "call", "actions", "chips", "card",      "grid",   "map",    "plain", "soft",    "services extra about gallery contact"],
+  finance:    ["bar",    "left",   "none", "stats",   "rows",  "statement", "grid",   "split",  "lines", "clean",   "services extra about gallery contact"],
+  realestate: ["bar",    "right",  "none", "actions", "cards", "facts",     "grid",   "banner", "plain", "clean",   "extra about services gallery contact"],
+  trades:     ["bar",    "right",  "call", "actions", "cards", "side",      "grid",   "banner", "bands", "pop",     "services extra gallery about contact"],
+  automotive: ["pill",   "left",   "call", "hours",   "rows",  "facts",     "grid",   "split",  "bands", "clean",   "extra services about gallery contact"],
+  tech:       ["pill",   "center", "none", "stats",   "cards", "statement", "grid",   "card",   "plain", "soft",    "services extra about gallery contact"],
+  education:  ["center", "right",  "none", "stats",   "steps", "side",      "grid",   "split",  "lines", "hand",    "extra services about gallery contact"],
+  kids:       ["pill",   "center", "none", "ticker",  "chips", "card",      "mosaic", "card",   "plain", "hand",    "extra services gallery about contact"],
+  wedding:    ["center", "center", "none", "none",    "rows",  "statement", "strip",  "card",   "lines", "vintage", "about extra gallery services contact"],
+  fashion:    ["center", "left",   "none", "ticker",  "chips", "statement", "strip",  "card",   "plain", "clean",   "extra gallery about services contact"],
+  art:        ["bar",    "right",  "none", "none",    "rows",  "side",      "mosaic", "map",    "lines", "vintage", "gallery extra about services contact"],
+  nightlife:  ["pill",   "center", "none", "hours",   "menu",  "statement", "strip",  "banner", "bands", "pop",     "extra gallery services about contact"],
+  travel:     ["pill",   "left",   "none", "actions", "cards", "facts",     "strip",  "banner", "plain", "soft",    "extra gallery about services contact"],
+  community:  ["center", "right",  "none", "hours",   "chips", "card",      "grid",   "map",    "bands", "hand",    "extra services about gallery contact"],
+  agency:     ["bar",    "left",   "none", "ticker",  "rows",  "statement", "mosaic", "banner", "lines", "pop",     "services extra gallery about contact"],
+  publishing: ["center", "center", "none", "none",    "rows",  "statement", "grid",   "card",   "lines", "vintage", "extra about services gallery contact"],
+  gaming:     ["pill",   "right",  "none", "stats",   "cards", "facts",     "mosaic", "banner", "bands", "pop",     "extra services gallery about contact"],
+  portfolio:  ["bar",    "left",   "none", "none",    "rows",  "side",      "mosaic", "card",   "plain", "soft",    "gallery services extra about contact"],
+};
+// What the first screen is built around, from studying real sites of each kind:
+// a restaurant shows hours and address, a trade shows the phone number, a gym its numbers.
+const OWN2 = {
+  restaurant: { lead: "hours" }, bakery: { lead: "hours" }, grocery: { lead: "hours", dock: "cta" },
+  barber: { lead: "badges", dock: "cta", strip: "badges" }, beauty: { lead: "none", dock: "cta" }, fitness: { lead: "badges", dock: "cta" },
+  medical: { lead: "phone", dock: "cta" }, finance: { lead: "none", contact: "form" }, realestate: { lead: "none", contact: "form", dock: "cta" },
+  trades: { lead: "phone", dock: "cta", contact: "form", strip: "badges" }, automotive: { lead: "phone", dock: "cta" }, tech: { lead: "none" },
+  education: { lead: "badges", contact: "form" }, kids: { lead: "hours" }, wedding: { lead: "none", contact: "form" }, fashion: { lead: "none" },
+  art: { lead: "hours" }, nightlife: { lead: "hours", dock: "cta" }, travel: { lead: "badges", contact: "form" }, community: { lead: "hours" },
+  agency: { lead: "none", contact: "form" }, publishing: { lead: "none" }, gaming: { lead: "badges" }, portfolio: { lead: "none", contact: "form" },
+};
+export function designFor(biz) {
+  const d = OWN[biz]; if (!d) return PRESETS[0];
+  const [nav, scene, top, strip, services, about, gallery, contact, finish, style, order] = d;
+  return { id: "own-" + biz, name: "Made for this business", own: biz, nav, hero: "scene", scene, top, strip, services, about, gallery, contact, finish, style, lead: "none", dock: "none", order: order.split(" "), ...OWN2[biz] };
+}
 
 // Small seeded random, so "Show me another" is repeatable from its number.
 export function rng(seed) {
@@ -162,7 +237,7 @@ export function buildSite({ v, g, idx, layout, c, img: photos = {}, preview = fa
   const radius = Math.min(t.radius, 28);
   const STYLE = PARTS.style.some(([id]) => id === L.style) ? L.style : "clean";
   // Every boxed thing on the page, so an art style can redraw them all at once.
-  const BOX = [".card", ".det", ".chip", ".plan", ".day", ".paper", ".x-faq details", ".mapbox", ".hours"];
+  const BOX = ["form.ask", ".card", ".det", ".chip", ".plan", ".day", ".paper", ".x-faq details", ".mapbox", ".hours"];
   const box = (pre, rest = "") => BOX.map((b) => `${pre} ${b}${rest}`).join(",");
   const wave = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 6 Q5 0 10 6 T20 6 T30 6 T40 6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")`;
   const styleCSS = {
@@ -179,6 +254,7 @@ ${box(".s-hand")},.s-hand .pic,.s-hand .hero-split .mono{border:2.5px solid var(
 .s-hand .svc .card:nth-child(odd),.s-hand .chip:nth-child(odd),.s-hand .x-list .card:nth-child(odd),.s-hand .gal .pic:nth-child(odd){transform:rotate(-.7deg)}
 .s-hand .svc .card:nth-child(even),.s-hand .chip:nth-child(even),.s-hand .x-list .card:nth-child(even),.s-hand .gal .pic:nth-child(even){transform:rotate(.6deg)}
 .s-hand .price,.s-hand .facts span,.s-hand .x-time .slot span{font-family:'Caveat',cursive;font-size:1.35em;line-height:1}
+.s-hand .strip-actions a{border:2.5px solid var(--ink);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
 .s-hand .x-steps li::before{border-top:2.5px dashed var(--ink)}
 .s-hand .x-steps .n,.s-hand .x-events .date{border:2.5px solid var(--ink);border-radius:50% 46% 52% 48%/48% 52% 46% 50%}
 .s-hand .nav-pill .in{border:2.5px solid var(--ink);border-radius:255px 25px 225px 25px/25px 225px 25px 255px;box-shadow:3px 4px 0 var(--ink)}`,
@@ -197,6 +273,9 @@ ${box(".s-vintage")}{border:1px solid var(--ink);box-shadow:inset 0 0 0 4px var(
 .s-vintage .sec+.sec::before{content:"❦";position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font-size:30px;line-height:1;color:var(--accent);background:var(--bg);padding:0 18px}
 .s-vintage .sec+.sec{border-top:1px solid var(--ink)}
 .s-vintage h1{letter-spacing:0}
+.s-vintage .strip{border-top:4px double var(--ink);border-bottom:4px double var(--ink)}
+.s-vintage .strip-actions{border:0}
+.s-vintage .strip-actions a{border:1px solid var(--ink);box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px var(--ink)}
 .s-vintage .x-steps .n,.s-vintage .x-events .date{border-radius:2px;outline:1px solid var(--accent);outline-offset:3px}
 .s-vintage .nav{border-bottom:4px double var(--ink)}
 .s-vintage .nav-pill .in{border-radius:2px;border:1px solid var(--ink);box-shadow:none}
@@ -216,7 +295,9 @@ ${box(".s-pop")},.s-pop .pic,.s-pop .hero-split .mono{border:3px solid var(--ink
 .s-pop .nav-bar,.s-pop .nav-center{border-bottom:3px solid var(--ink)}
 .s-pop .x-steps .n,.s-pop .x-events .date{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .s-pop .x-plans .plan.top{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--accent)}
-.s-pop .gal .g{gap:22px}`,
+.s-pop .gal .g{gap:22px}
+.s-pop .strip-actions a{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.s-pop .strip-ticker,.s-pop .strip-stats,.s-pop .topbar{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}`,
     soft: `
 body.s-soft{--r:28px;--r-sm:18px;background:radial-gradient(60vw 46vw at 96% -6%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 62%),radial-gradient(52vw 40vw at -8% 38%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
 ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mix(in srgb,var(--ink) 38%,transparent),0 2px 6px color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -252,6 +333,17 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const noAbout = !photos.about?.src && !preview;
   const heroKind = L.hero === "scene" ? (scene ? "scene" : "split") : noHero && L.hero === "stack" ? "type" : L.hero;
 
+  const pick = (part, fb) => (PARTS[part].some(([id]) => id === L[part]) ? L[part] : fb);
+  const scenePos = pick("scene", "right"), TOP = has("phone") ? pick("top", "none") : "none", STRIP = pick("strip", "none");
+  const LEAD = pick("lead", "none"), DOCK = pick("dock", "none");
+  const leadHTML = {
+    none: "",
+    phone: has("phone") ? `<a class="bigcall" href="tel:${tel(c.phone)}"><small>Call now</small>${h(c.phone)}</a>` : "",
+    hours: hours.length || has("address") ? `<div class="herohours">${hours.length ? `<span class="open" hidden></span>` : ""}${hours.slice(0, 3).map((l) => `<span>${h(l)}</span>`).join("")}${has("address") ? `<a href="${mapURL(c.address)}" target="_blank" rel="noopener">${h(c.address)}</a>` : ""}</div>` : "",
+    badges: (c.facts || []).filter((f) => f && f[0]).length ? `<ul class="badges">${(c.facts || []).filter((f) => f && f[0]).map(([n, l]) => `<li><b>${h(n)}</b><span>${h(l)}</span></li>`).join("")}</ul>` : "",
+  }[LEAD];
+  const dockHTML = DOCK === "cta" ? `<div class="dock">${has("phone") ? `<a class="btn ghost" href="tel:${tel(c.phone)}">Call</a>` : ""}<a class="btn" href="${ctaHref}">${h(c.cta || "Get in touch")}</a></div>` : "";
+  const topHTML = TOP === "call" ? `<div class="topbar"><div class="in"><span>${h(hours[0] || c.tagline || "")}</span><a href="tel:${tel(c.phone)}">Call ${h(c.phone)}</a></div></div>` : "";
   const nav = {
     bar: `<header class="nav nav-bar"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav>${cta.replace('class="btn"', 'class="btn sm"')}</div></header>`,
     center: `<header class="nav nav-center"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav></div></header>`,
@@ -278,7 +370,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   }
   const sceneJS = heroKind === "scene" ? `<script>(function(){var s=document.querySelector('.scene');if(!s)return;var w=s.querySelector('.world');function k(){w.style.transform='scale('+s.clientWidth/1600+')'}k();if(window.ResizeObserver)new ResizeObserver(k).observe(s);else addEventListener('resize',k);function fit(){w.querySelectorAll('[data-fit]').forEach(function(e){var b=e.firstElementChild,z=+e.dataset.fit;b.style.fontSize=z+'px';while(z>10&&((b.className=='wrap'?b.scrollWidth>b.clientWidth:b.scrollWidth>e.clientWidth-14)||e.scrollHeight>e.clientHeight)){z-=2;b.style.fontSize=z+'px'}})}fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}})();</scr` + `ipt>` : "";
   const hero = {
-    scene: `<section class="hero hero-scene" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
+    scene: `<section class="hero hero-scene pos-${scenePos}" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p>${leadHTML}<div class="btns">${cta}${cta2}</div></div>${sceneHTML}</div></section>`,
     split: `<section class="hero hero-split" id="top"><div class="in"><div class="txt">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div>${photos.hero?.src || preview ? heroImg("pic") : `<div class="pic mono" aria-hidden="true">${h(initials(name))}</div>`}</div></section>`,
     cover: noHero ? `<section class="hero hero-cover solid" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta.replace('class="btn"', 'class="btn inv"')}</div></div></section>` : `<section class="hero hero-cover" id="top">${heroImg("bg")}<div class="shade"></div><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}</div></div></section>`,
     type: `<section class="hero hero-type" id="top"><div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div></section>`,
@@ -287,7 +379,15 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
     stack: `<section class="hero hero-stack" id="top">${heroImg("pic")}<div class="in">${kicker}<h1>${h(c.tagline)}</h1><p class="lead">${h(c.intro)}</p><div class="btns">${cta}${cta2}</div></div></section>`,
   }[heroKind];
 
-  const factsHTML = facts.length ? `<ul class="facts">${facts.map(([n, l]) => `<li><b>${h(n)}</b><span>${h(l)}</span></li>`).join("")}</ul>` : "";
+  const stripHTML = {
+    none: "",
+    hours: hours.length || has("phone") || has("address") ? `<div class="strip strip-hours"><div class="in">${hours.length ? `<span class="open" hidden></span><span class="tod">${h(hours[0])}</span>` : ""}${has("phone") ? `<a href="tel:${tel(c.phone)}">${h(c.phone)}</a>` : ""}${has("address") ? `<a href="${mapURL(c.address)}" target="_blank" rel="noopener">${h(c.address)}</a>` : ""}</div></div>` : "",
+    actions: `<div class="strip strip-actions"><div class="in">${[has("phone") && [`tel:${tel(c.phone)}`, "Call", c.phone], has("address") && [mapURL(c.address), "Find us", c.address], has("email") && [`mailto:${c.email}`, "Email", c.email], [ctaHref, "Start here", c.cta || "Get in touch"]].filter(Boolean).slice(0, 3).map(([u, a, b2]) => `<a href="${h(u)}"${/^https/.test(u) ? ' target="_blank" rel="noopener"' : ""}><small>${h(a)}</small><b>${h(b2)}</b></a>`).join("")}</div></div>`,
+    stats: facts.length ? `<div class="strip strip-stats"><div class="in">${facts.map(([n, l]) => `<div><b>${h(n)}</b><span>${h(l)}</span></div>`).join("")}</div></div>` : "",
+    badges: facts.length || services.length ? `<div class="strip strip-badges"><div class="in">${[...facts.map(([n, l]) => `${n} ${l}`), ...services.slice(0, 3).map(([n]) => n)].map((q) => `<span>${h(q)}</span>`).join("")}</div></div>` : "",
+    ticker: services.length ? `<div class="strip strip-ticker" aria-hidden="true"><div class="run">${[0, 1].map(() => services.concat(services).map(([n]) => `<span>${h(n)}</span>`).join("")).join("")}</div></div>` : "",
+  }[STRIP];
+  const factsHTML = facts.length && STRIP !== "stats" ? `<ul class="facts">${facts.map(([n, l]) => `<li><b>${h(n)}</b><span>${h(l)}</span></li>`).join("")}</ul>` : "";
   const aboutTitle = `<h2>${h(c.aboutTitle || "About us")}</h2>`;
   const about = {
     side: `<section class="sec about about-side${noAbout ? " solo" : ""}" id="about"><div class="in">${noAbout ? "" : img(photos.about?.src, `About ${name}`, "pic", preview, "A photo of you or your place")}<div>${aboutTitle}<p>${h(c.about)}</p>${factsHTML}</div></div></section>`,
@@ -311,6 +411,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const xT = `<h2>${h(c.extraTitle || "More")}</h2>`;
   const xkind = xr.length ? c.extraKind : "";
   let extraHTML = "";
+  const xtags = [...new Set(xr.map((r) => r[3]).filter(Boolean))];
   if (xkind === "menu") {
     const cats = []; xr.forEach((r) => { if (r.length === 1) cats.push([r[0], []]); else { if (!cats.length) cats.push(["", []]); cats[cats.length - 1][1].push(r); } });
     extraHTML = `<section class="sec x x-menu" id="extra"><div class="in">${xT}<div class="paper">${cats.map(([n, it]) => `<div class="cat">${n ? `<h3>${h(n)}</h3>` : ""}<ul>${it.map(([a, d, p]) => `<li><div class="ln"><b>${h(a)}</b><i></i>${price(p)}</div>${d ? `<p>${h(d)}</p>` : ""}</li>`).join("")}</ul></div>`).join("")}</div></div></section>`;
@@ -320,7 +421,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   } else if (xkind === "steps") {
     extraHTML = `<section class="sec x x-steps" id="extra"><div class="in">${xT}<ol>${xr.map(([a, d], i) => `<li><span class="n">${i + 1}</span><h3>${h(a)}</h3><p>${h(d || "")}</p></li>`).join("")}</ol></div></section>`;
   } else if (xkind === "listings") {
-    extraHTML = `<section class="sec x x-list" id="extra"><div class="in">${xT}<div class="grid">${xr.map(([a, d, p, tag], i) => `<article class="card"><div class="top t${i % 3}">${tag ? `<span>${h(tag)}</span>` : ""}<b>${h(initials(a))}</b></div><div class="bd"><h3>${h(a)}</h3><p>${h(d || "")}</p>${price(p)}</div></article>`).join("")}</div></div></section>`;
+    extraHTML = `<section class="sec x x-list" id="extra"><div class="in">${xT}${xtags.length > 1 ? `<div class="tabs" role="group" aria-label="Show"><button type="button" class="on" data-tag="">All</button>${xtags.map((q) => `<button type="button" data-tag="${h(q)}">${h(q)}</button>`).join("")}</div>` : ""}<div class="grid">${xr.map(([a, d, p, tag], i) => { const m = String(d || "").match(/^((?:\d[^.,]*(?:,\s*)?)+)\.\s*(.*)$/), ph = gallery[i]?.src; return `<article class="card" data-tag="${h(tag || "")}"><div class="top t${i % 3}${ph ? " ph" : ""}">${ph ? `<img src="${h(ph)}" alt="${h(a)}" loading="lazy">` : `<b>${h(initials(a))}</b>`}${tag ? `<span>${h(tag)}</span>` : ""}</div><div class="bd">${price(p)}<h3>${h(a)}</h3>${m ? `<ul class="spec">${m[1].split(/,\s*/).filter(Boolean).map((q) => `<li>${h(q)}</li>`).join("")}</ul>` : ""}<p>${h(m ? m[2] : d || "")}</p></div></article>`; }).join("")}</div></div></section>`;
   } else if (xkind === "faq") {
     extraHTML = `<section class="sec x x-faq" id="extra"><div class="in">${xT}<div class="qs">${xr.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${h(q)}</summary><p>${h(a || "")}</p></details>`).join("")}</div></div></section>`;
   } else if (xkind === "events") {
@@ -328,6 +429,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   } else if (xkind === "plans") {
     extraHTML = `<section class="sec x x-plans" id="extra"><div class="in">${xT}<div class="grid">${xr.map(([a, p, f], i) => `<article class="plan${xr.length > 2 && i === 1 ? " top" : ""}"><h3>${h(a)}</h3><div class="p">${h(p || "")}</div><ul>${String(f || "").split(/\s*;\s*/).filter(Boolean).map((q) => `<li>${h(q)}</li>`).join("")}</ul><a class="btn${xr.length > 2 && i === 1 ? "" : " ghost"}" href="${ctaHref}">${h(c.cta || "Get in touch")}</a></article>`).join("")}</div></div></section>`;
   }
+  const listJS = xkind === "listings" && xtags.length > 1 ? `<script>(function(){var s=document.querySelector('.x-list');if(!s)return;s.addEventListener('click',function(e){var b=e.target.closest('[data-tag]');if(!b||b.tagName!='BUTTON')return;s.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x==b)});s.querySelectorAll('.card').forEach(function(c){c.hidden=!!b.dataset.tag&&c.dataset.tag!=b.dataset.tag})})})();</scr` + `ipt>` : "";
   const extraJS = xkind === "timetable" ? `<script>(function(){var d=['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()],e=document.querySelector('.week .day[data-day="'+d+'"]');if(e)e.classList.add('today')})();</scr` + `ipt>` : "";
 
   const gal = gallery.length ? gallery : preview ? [{}, {}, {}, {}] : [];
@@ -336,7 +438,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   const clock = `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="cf"/>${[...Array(12)].map((_, i) => `<line x1="50" y1="${i % 3 ? 10 : 8}" x2="50" y2="${i % 3 ? 14 : 17}" transform="rotate(${i * 30} 50 50)" class="ct"/>`).join("")}<line x1="50" y1="52" x2="50" y2="27" class="ch" data-hand="h"/><line x1="50" y1="54" x2="50" y2="15" class="cm" data-hand="m"/><circle cx="50" cy="50" r="3.2" class="cd"/></svg>`;
   const hoursHTML = hours.length ? `<div class="hours"><div class="hd"><div><h3>${h(c.hoursTitle || "Opening hours")}</h3><p class="open" hidden></p></div>${clock}</div><ul>${hours.map((l) => { const m = l.split(/:\s(.+)/); return m[1] ? `<li data-d="${h(m[0])}" data-t="${h(m[1])}"><span>${h(m[0])}</span><span>${h(m[1])}</span></li>` : `<li><span>${h(l)}</span></li>`; }).join("")}</ul></div>` : "";
   // Works out "Open now" from the hours as typed, in the visitor's own time. Silent if the lines are not times.
-  const hoursJS = hours.length ? `<script>(function(){var D=['sun','mon','tue','wed','thu','fri','sat'],el=document.querySelector('.hours');if(!el)return;function days(s){s=s.toLowerCase();if(/every ?day|daily/.test(s))return[0,1,2,3,4,5,6];var o=[],m=s.match(/(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\s*(?:to|-|\\u2013)\\s*(sun|mon|tue|wed|thu|fri|sat)/);if(m){var a=D.indexOf(m[1]),b=D.indexOf(m[2]);for(var i=a;;i=(i+1)%7){o.push(i);if(i==b)break}return o}D.forEach(function(d,i){if(s.indexOf(d)>-1)o.push(i)});return o}function tm(s){var m=s.match(/(\\d{1,2})(?::(\\d\\d))?\\s*(am|pm)?/i);if(!m)return null;var h=m[3]?+m[1]%12+(/pm/i.test(m[3])?12:0):+m[1];return h*60+(+m[2]||0)}function span(s){var p=s.split(/\\s+to\\s+|\\s*[-\\u2013]\\s*/i);if(p.length<2)return null;var a=tm(p[0]),b=tm(p[1]);if(a==null||b==null)return null;if(b<=a)b+=1440;return[a,b,p[1]]}var rows=[].map.call(el.querySelectorAll('li[data-d]'),function(li){return{li:li,d:days(li.dataset.d),s:span(li.dataset.t)}}),known=rows.some(function(r){return r.s&&r.d.length});function tick(){var n=new Date(),d=n.getDay(),m=n.getHours()*60+n.getMinutes(),open=null;rows.forEach(function(r){r.li.classList.toggle('today',r.d.indexOf(d)>-1);if(!r.s)return;if(r.d.indexOf(d)>-1&&m>=r.s[0]&&m<r.s[1])open=r;if(r.d.indexOf((d+6)%7)>-1&&m+1440<r.s[1])open=r});var b=el.querySelector('.open');if(known){b.hidden=false;b.className='open '+(open?'yes':'no');b.textContent=open?'Open now, until '+open.s[2]:'Closed right now'}var hh=el.querySelector('[data-hand=h]'),mm=el.querySelector('[data-hand=m]');if(hh){hh.setAttribute('transform','rotate('+((n.getHours()%12)*30+n.getMinutes()/2)+' 50 50)');mm.setAttribute('transform','rotate('+n.getMinutes()*6+' 50 50)')}}tick();setInterval(tick,20000)})();</scr` + `ipt>` : "";
+  const hoursJS = hours.length ? `<script>(function(){var D=['sun','mon','tue','wed','thu','fri','sat'],el=document.querySelector('.hours');if(!el)return;function days(s){s=s.toLowerCase();if(/every ?day|daily/.test(s))return[0,1,2,3,4,5,6];var o=[],m=s.match(/(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\s*(?:to|-|\\u2013)\\s*(sun|mon|tue|wed|thu|fri|sat)/);if(m){var a=D.indexOf(m[1]),b=D.indexOf(m[2]);for(var i=a;;i=(i+1)%7){o.push(i);if(i==b)break}return o}D.forEach(function(d,i){if(s.indexOf(d)>-1)o.push(i)});return o}function tm(s){var m=s.match(/(\\d{1,2})(?::(\\d\\d))?\\s*(am|pm)?/i);if(!m)return null;var h=m[3]?+m[1]%12+(/pm/i.test(m[3])?12:0):+m[1];return h*60+(+m[2]||0)}function span(s){var p=s.split(/\\s+to\\s+|\\s*[-\\u2013]\\s*/i);if(p.length<2)return null;var a=tm(p[0]),b=tm(p[1]);if(a==null||b==null)return null;if(b<=a)b+=1440;return[a,b,p[1]]}var rows=[].map.call(el.querySelectorAll('li[data-d]'),function(li){return{li:li,d:days(li.dataset.d),s:span(li.dataset.t)}}),known=rows.some(function(r){return r.s&&r.d.length});function tick(){var n=new Date(),d=n.getDay(),m=n.getHours()*60+n.getMinutes(),open=null;rows.forEach(function(r){r.li.classList.toggle('today',r.d.indexOf(d)>-1);if(!r.s)return;if(r.d.indexOf(d)>-1&&m>=r.s[0]&&m<r.s[1])open=r;if(r.d.indexOf((d+6)%7)>-1&&m+1440<r.s[1])open=r});if(known)[].forEach.call(document.querySelectorAll('.open'),function(b){b.hidden=false;b.className='open '+(open?'yes':'no');b.textContent=open?'Open now, until '+open.s[2]:'Closed right now'});var td=document.querySelector('.strip .tod'),tr=rows.filter(function(r){return r.d.indexOf(d)>-1})[0];if(td&&tr)td.textContent='Today: '+tr.li.dataset.t;var hh=el.querySelector('[data-hand=h]'),mm=el.querySelector('[data-hand=m]');if(hh){hh.setAttribute('transform','rotate('+((n.getHours()%12)*30+n.getMinutes()/2)+' 50 50)');mm.setAttribute('transform','rotate('+n.getMinutes()*6+' 50 50)')}}tick();setInterval(tick,20000)})();</scr` + `ipt>` : "";
 
   const details = [
     has("phone") && `<a class="det" href="tel:${tel(c.phone)}"><small>Call</small>${h(c.phone)}</a>`,
@@ -350,9 +452,13 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
     split: `<section class="sec contact contact-split" id="contact"><div class="in"><div>${cTitle}<div class="dets">${details}</div>${social ? `<p class="social">${social}</p>` : ""}</div>${hoursHTML}</div></section>`,
     banner: `<section class="sec contact contact-banner" id="contact"><div class="in"><div class="band">${cTitle}<div class="btns">${cta.replace('class="btn"', 'class="btn inv"')}</div></div><div class="cols"><div class="dets">${details}</div>${hoursHTML}</div>${social ? `<p class="social">${social}</p>` : ""}</div></section>`,
     card: `<section class="sec contact contact-card" id="contact"><div class="in"><div class="card">${cTitle}<div class="dets">${details}</div>${hoursHTML}${social ? `<p class="social">${social}</p>` : ""}</div></div></section>`,
+    form: `<section class="sec contact contact-form" id="contact"><div class="in"><div>${cTitle}<div class="dets">${details}</div>${hoursHTML}${social ? `<p class="social">${social}</p>` : ""}</div>${has("email") ? `<form class="ask" data-to="${h(c.email)}" data-sub="${h(name)}"><h3>${h(c.cta || "Send a message")}</h3><label>${h(c.formAsk || "What do you need?")}<textarea name="m" rows="3" required></textarea></label><label>Your name<input name="n" required autocomplete="name"></label><label>Your phone<input name="p" inputmode="tel" autocomplete="tel"></label><button class="btn" type="submit">Send</button><small>This opens your own email app with the message ready. Nothing is stored on this website.</small></form>` : ""}</div></section>`,
     map: `<section class="sec contact contact-map" id="contact"><div class="in">${cTitle}${has("address") ? `<a class="mapbox" href="${mapURL(c.address)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"></span><b>${h(c.address)}</b><span>Open in Maps</span></a>` : ""}<div class="cols"><div class="dets">${details}</div>${hoursHTML}</div>${social ? `<p class="social">${social}</p>` : ""}</div></section>`,
   }[L.contact];
 
+  const formJS = L.contact === "form" && has("email") ? `<script>(function(){var f=document.querySelector('form.ask');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=f.elements;location.href='mailto:'+f.dataset.to+'?subject='+encodeURIComponent('Website enquiry: '+f.dataset.sub)+'&body='+encodeURIComponent(v.m.value+'\\n\\n'+v.n.value+'\\n'+v.p.value)})})();</scr` + `ipt>` : "";
+  const SEC = { services: servicesHTML, extra: extraHTML, about, gallery: galleryHTML, contact };
+  const ORDER = Array.isArray(L.order) && L.order.length ? [...L.order.filter((k) => k in SEC), ...Object.keys(SEC).filter((k) => !L.order.includes(k))] : Object.keys(SEC);
   const year = new Date().getFullYear();
   const footer = `<footer class="foot"><div class="in"><span class="logo">${h(name)}</span><span>© ${year} ${h(name)}</span></div></footer>`;
 
@@ -464,6 +570,66 @@ h3{font-size:20px;line-height:1.25}
 .hero-stack .in .lead{margin-top:0}
 .hero-stack .kicker{grid-column:1/-1;margin:0}
 .hero-stack .btns{grid-column:2}
+.topbar{background:var(--accent);color:var(--accent-ink);font:700 14px var(--f-ui)}
+.topbar .in{display:flex;justify-content:space-between;gap:16px;padding-top:9px;padding-bottom:9px}
+.topbar a{text-decoration:none;white-space:nowrap}
+.hero-scene.pos-left .scene{order:-1;margin:-2% -2% -4% -6%}
+.hero-scene.pos-left .in{grid-template-columns:1.18fr .82fr}
+.hero-scene.pos-center .in{grid-template-columns:1fr;text-align:center;gap:0}
+.hero-scene.pos-center h1{max-width:18ch;margin:0 auto}
+.hero-scene.pos-center .lead{margin-left:auto;margin-right:auto}
+.hero-scene.pos-center .btns{justify-content:center}
+.hero-scene.pos-center .scene{width:min(780px,100%);margin:8px auto -5%}
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+.strip .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding-top:16px;padding-bottom:16px;font:600 15px var(--f-ui)}
+.strip-hours .open{margin:0}
+.strip-hours a{text-decoration:none;border-bottom:2px solid var(--accent)}
+.strip-hours .tod{color:var(--muted)}
+.strip-actions{background:transparent;border:0;margin-top:-34px;position:relative;z-index:2}
+.strip-actions .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;padding-top:0;padding-bottom:0}
+.strip-actions a{display:grid;gap:2px;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 22px;box-shadow:0 14px 34px -18px rgba(0,0,0,.35)}
+.strip-actions a:first-child{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.strip-actions small{font:700 12px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.strip-actions b{font:var(--w-display) 20px/1.2 var(--f-display);overflow-wrap:anywhere}
+.strip-stats{background:var(--ink);color:var(--bg);border:0}
+.strip-stats .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;padding-top:26px;padding-bottom:26px}
+.strip-stats b{display:block;font:var(--w-display) clamp(34px,4.4vw,54px)/1 var(--f-display);color:var(--accent)}
+.strip-stats .in span{font:600 14px var(--f-ui);opacity:.8}
+.strip-ticker{background:var(--accent);color:var(--accent-ink);border:0;overflow:hidden;white-space:nowrap}
+.strip-ticker .run{display:inline-flex;animation:tick 38s linear infinite;padding:14px 0}
+.strip-ticker span{font:var(--w-display) 22px/1 var(--f-display);padding:0 22px;display:inline-flex;align-items:center;gap:44px}
+.strip-ticker span::after{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.6}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.strip-ticker .run{animation:none}}
+.x-list .top.ph{background:var(--surface)}
+.x-list .top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.x-list .bd .price{font-size:22px}
+.x-list .spec{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.x-list .spec li{font:700 12px var(--f-ui);padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,var(--bg));border:1px solid var(--line)}
+.bigcall{display:inline-grid;margin-top:22px;text-decoration:none;font:var(--w-display) clamp(38px,5.6vw,68px)/1 var(--f-display);color:var(--accent)}
+.bigcall small{font:700 13px var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.herohours{display:grid;gap:4px;margin-top:22px;font:600 15px/1.5 var(--f-ui);justify-items:start}
+.pos-center .herohours{justify-items:center}
+.herohours .open{margin:0 0 6px}
+.herohours a{border-bottom:2px solid var(--accent);text-decoration:none}
+.badges{list-style:none;display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.pos-center .badges{justify-content:center}
+.badges li{width:104px;height:104px;border-radius:50%;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;background:var(--surface)}
+.badges b{font:var(--w-display) 24px/1 var(--f-display);color:var(--accent)}
+.badges span{font:700 10.5px/1.15 var(--f-ui);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+.strip-badges .in{justify-content:center;gap:10px}
+.strip-badges span{font:700 13px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border-radius:99px;border:1.5px solid var(--ink)}
+.dock{display:none}
+.x-list .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.x-list .tabs button{font:700 14px var(--f-ui);padding:10px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.x-list .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.x-list .card[hidden]{display:none}
+.contact-form .in{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.contact-form .hours{margin-top:26px}
+form.ask{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,3vw,34px);display:grid;gap:14px}
+form.ask label{display:grid;gap:6px;font:700 13px var(--f-ui)}
+form.ask input,form.ask textarea{font:16px/1.4 var(--f-body);padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--bg);color:var(--ink);width:100%}
+form.ask small{color:var(--muted);font-size:13px}
 /* about */
 .about-side .in{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
 .about-side .pic{aspect-ratio:1}
@@ -618,6 +784,18 @@ h3{font-size:20px;line-height:1.25}
   .nav-center nav{display:flex;gap:16px;font-size:14px;flex-wrap:wrap;justify-content:center}
   .hero-scene .in{grid-template-columns:1fr;gap:8px}
   .hero-scene .scene{order:-1;width:116%;margin:-4% -8% -6%}
+  .hero-scene.pos-left .in,.hero-scene.pos-center .in{grid-template-columns:1fr;text-align:left}
+  .hero-scene.pos-left .scene,.hero-scene.pos-center .scene{order:-1;width:116%;margin:-4% -8% -6%}
+  .hero-scene.pos-center .btns{justify-content:flex-start}
+  .hero-scene.pos-center h1,.hero-scene.pos-center .lead{margin-left:0}
+  .strip-actions{margin-top:14px}
+  .contact-form .in{grid-template-columns:1fr;gap:28px}
+  .badges li{width:92px;height:92px}
+  .dock{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:9;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .dock .btn{flex:1;padding:14px 10px}
+  .dock .btn.ghost{flex:0 0 30%}
+  body:has(.dock) .foot{padding-bottom:96px}
+  .topbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hero-split .in,.hero-panel .in,.hero-editorial .row,.hero-stack .in,.about-side .in,.about-facts .in,.about-card .in,.contact-split .in,.cols{grid-template-columns:1fr;gap:28px}
   .hero-split .pic,.hero-split .mono{aspect-ratio:4/3;order:-1}
   .hero-panel .block{border-radius:var(--r) var(--r) 0 0}
@@ -637,17 +815,15 @@ h3{font-size:20px;line-height:1.25}
 </style>
 </head>
 <body class="f-${L.finish} s-${STYLE}">
-${nav}
+${topHTML}${nav}
 <main>
 ${hero}
-${servicesHTML}
-${extraHTML}
-${about}
-${galleryHTML}
-${contact}
+${stripHTML}
+${ORDER.map((k) => SEC[k] || "").join("\n")}
 </main>
 ${footer}
-${sceneJS}${hoursJS}${extraJS}
+${dockHTML}
+${sceneJS}${hoursJS}${extraJS}${listJS}${formJS}
 </body>
 </html>
 `;
