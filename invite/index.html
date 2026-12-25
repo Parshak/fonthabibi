@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make an invitation · FontHabibi</title>
+<meta name="description" content="Make a 3D invitation in a minute. Guests open it, save the date, find the place and reply straight to you. Free, no account, nothing saved.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFC72C'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-weight='800' font-size='34' text-anchor='middle' fill='%23231710'%3EAa%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lobster&family=Yatra+One&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tool.css?v=20261224a">
+<link rel="stylesheet" href="/assets/cards-page.css?v=20261225a">
+<script src="/assets/look.js?v=20261224a"></script>
+<script src="/assets/support.js?v=20261224a"></script>
+</head>
+<body data-page="invite">
+<a class="skip" href="#card">Skip to the card</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/">font<b>habibi</b></a>
+    <nav class="topnav" aria-label="Main">
+      <a href="/make/">Website</a>
+      <a href="/?make=cv#make">CV</a>
+      <a href="/?make=word#make">Word and slides</a>
+      <a href="/?make=card#make">Print</a>
+      <a href="/cards/">Cards</a>
+      <a href="/invite/" aria-current="page">Invitations</a>
+      <a href="/library/" data-nav="kits">All looks</a>
+      <a href="/#inside">Design tools</a>
+    </nav>
+    <a class="support-link" data-support-link>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Support
+    </a>
+  </div>
+</header>
+
+<main>
+  <div class="page-head"><div class="wrap cd-head">
+    <h1 id="title">Make an invitation</h1>
+    <p class="lede" id="lede">Type your details and send one link. Guests open the card, save the date, find the place and reply straight to you. Free, no account.</p>
+  </div></div>
+
+  <div class="wrap cd">
+    <div class="cd-steps">
+      <h2><i>1</i>Who and what</h2>
+      <div class="cd-f">
+        <label>Names on the card<input id="iNames" maxlength="40" autocomplete="off"></label>
+        <label>Line under the names<input id="iLine" maxlength="60" autocomplete="off"></label>
+      </div>
+      <h2><i>2</i>When and where</h2>
+      <div class="cd-f">
+        <label>Date<input id="iDate" type="date"></label>
+        <label>Start time <small>(optional)</small><input id="iTime" type="time"></label>
+        <label>Place<input id="iPlace" maxlength="60" autocomplete="off"></label>
+        <label>Address<input id="iAddr" maxlength="90" autocomplete="off"></label>
+        <label class="w">Note for guests <small>(optional)</small><input id="iNote" maxlength="140" autocomplete="off"></label>
+      </div>
+      <h2><i>3</i>Where replies go</h2>
+      <div class="cd-f">
+        <label>Your WhatsApp number <small>(with country code)</small><input id="iWa" inputmode="tel" maxlength="20" autocomplete="off" placeholder="+61 400 000 000"></label>
+        <label>Or your email<input id="iMail" type="email" maxlength="80" autocomplete="off" placeholder="Optional"></label>
+        <label class="w">Or your own reply form <small>(a Google Form link, if you want replies counted for you)</small><input id="iForm" type="url" maxlength="300" autocomplete="off" placeholder="Optional"></label>
+      </div>
+      <p class="cd-hint">Guests answer with one tap and the reply lands in your own WhatsApp or email. We never see it.</p>
+      <h2><i>4</i>Send it</h2>
+      <div class="cd-btns">
+        <a class="cd-btn wa" id="iShare" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button type="button" class="cd-btn go" id="iCopy">Copy the invitation link</button>
+        <a class="cd-btn" id="iOpen" target="_blank" rel="noopener">See it as a guest</a>
+        <button type="button" class="cd-btn" id="iFresh">Clear the form</button>
+      </div>
+      <p class="cd-link" id="iLink"></p>
+      <p class="cd-hint">Your details travel inside the link itself and are never saved on our side. Keep the link: it is your invitation. To change something, change it here and send the new link.</p>
+    </div>
+
+    <div class="cd-stage" id="card">
+      <div class="cd-film" id="film">
+        <video id="vid" muted playsinline preload="metadata" width="864" height="1080"></video>
+        <div class="cd-nm" id="nm" aria-hidden="true"></div>
+        <button type="button" class="cd-btn cd-again" id="again" hidden>Open it again</button>
+      </div>
+      <div class="cd-note">
+        <div class="cd-names" id="oNames"></div>
+        <p id="oLine"></p>
+        <span class="cd-count" id="oCount"></span>
+        <dl class="cd-dl">
+          <dt>When</dt><dd id="oWhen"></dd>
+          <dt>Where</dt><dd id="oWhere"></dd>
+          <dt id="oNoteT">Note</dt><dd id="oNote"></dd>
+        </dl>
+        <div class="cd-btns">
+          <a class="cd-btn go" id="cal" target="_blank" rel="noopener">Add to Google Calendar</a>
+          <a class="cd-btn" id="ics" download="invitation.ics">Apple or Outlook calendar</a>
+          <a class="cd-btn" id="map" target="_blank" rel="noopener">Open the map</a>
+        </div>
+      </div>
+      <form class="cd-reply" id="reply">
+        <h2>Will you come?</h2>
+        <div class="cd-seg" role="radiogroup" aria-label="Will you come?">
+          <label><input type="radio" name="rs" id="rYes" checked><span>Yes, I will be there</span></label>
+          <label><input type="radio" name="rs" id="rNo"><span>Sorry, I can't</span></label>
+          <label><input type="radio" name="rs" id="rMaybe"><span>Not sure yet</span></label>
+        </div>
+        <div class="cd-f" style="margin-top:12px">
+          <label>Your name<input id="gName" maxlength="60" autocomplete="name"></label>
+          <label>How many of you<select id="gCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        </div>
+        <p class="cd-say" id="oSay"></p>
+        <div class="cd-btns">
+          <a class="cd-btn wa" id="rWa" target="_blank" rel="noopener">Send reply on WhatsApp</a>
+          <a class="cd-btn" id="rMail" hidden></a>
+          <a class="cd-btn" id="rForm" target="_blank" rel="noopener" hidden></a>
+          <button type="button" class="cd-btn" id="rCopy">Copy my reply</button>
+        </div>
+      </form>
+      <p class="cd-own only-view"><a class="cd-btn" href="/invite/">Make an invitation of your own</a></p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot wrap">
+  <span>What you type stays inside the link you send. Nothing is saved by FontHabibi.</span>
+  <span>Every card is modelled and filmed in 3D.</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/assets/cards.js?v=20261225a"></script>
+</body>
+</html>
