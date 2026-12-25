@@ -11,8 +11,8 @@
 import { loadData, esc, flash, cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
 import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL, drawLogo } from "./lettering.js?v=20261225a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor, ownFiles } from "./site-gen.js?v=20261226c";
-import { BIZ } from "./site-content.js?v=20261226a";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor, ownFiles } from "./site-gen.js?v=20261226d";
+import { BIZ } from "./site-content.js?v=20261226b";
 
 /* Payment: put the checkout link here when it is ready (for example a
    Stripe Payment Link). While it is empty, downloading is free and the

@@ -14,7 +14,7 @@
    ============================================================ */
 import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL } from "./lettering.js?v=20261225a";
 import { cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
-import { OWN_SITES, WARDROBE_FILES, HOME_FILES } from "./site-own.js?v=20261226c";
+import { OWN_SITES, WARDROBE_FILES, HOME_FILES } from "./site-own.js?v=20261226d";
 export const ownFiles = (biz) => (biz === "fashion" ? WARDROBE_FILES : biz === "realestate" ? HOME_FILES : []);
 
 export const PARTS = {

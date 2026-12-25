@@ -530,38 +530,41 @@ h1,h2,h3,.logo{font-family:var(--f-display);font-weight:800;line-height:1.050;le
    ============================================================ */
 /* The clothes are Blender renders: one dress form, and every top and skirt as its own see-through picture in white
    cloth from the same camera (tools/blender/dress.py). The page stacks them and tints each to any color. */
-const W_TOPS = { halter: "Halter top", boat: "Tank top", cami: "Camisole" };
-const W_SKIRTS = { midi: "Midi skirt", mini: "Mini skirt", maxi: "Maxi skirt", pencil: "Pencil skirt" };
+const W_TOPS = { tee: "T-shirt", blouse: "Blouse", boat: "Tank top", cami: "Camisole", halter: "Halter top" };
+const W_SLEEVED = ["tee", "blouse"];   // these have a second picture for the sleeves, drawn over the skirt
+const W_PANTS = ["wide", "slim"];
+const W_JACKETS = { "": "No jacket", jacket: "Jacket" };
+const W_SKIRTS = { midi: "Midi skirt", mini: "Mini skirt", maxi: "Maxi skirt", pencil: "Pencil skirt", wide: "Wide trousers", slim: "Slim trousers" };
 const W_FABS = { silk: "Silk", linen: "Linen", velvet: "Velvet" };
 const W_COLS = [["Ivory", "#efe6d6"], ["Sand", "#d9c3a0"], ["Blush", "#e3b4a6"], ["Terracotta", "#b4543c"], ["Wine", "#5a2340"], ["Forest", "#1f5a48"], ["Sage", "#8f9c8a"], ["Sky", "#8fb0d0"], ["Navy", "#2f4a78"], ["Mustard", "#c9a24a"], ["Charcoal", "#3a3f47"]];
 const W_LOOKS = [
-  ["Evening", { t: "halter", tf: "silk", tc: "#1f5a48", k: "maxi", kf: "silk", kc: "#1f5a48" }],
-  ["Weekend", { t: "cami", tf: "linen", tc: "#efe6d6", k: "mini", kf: "linen", kc: "#2f4a78" }],
-  ["Office", { t: "boat", tf: "linen", tc: "#d9c3a0", k: "pencil", kf: "linen", kc: "#3a3f47" }],
-  ["Garden party", { t: "cami", tf: "silk", tc: "#e3b4a6", k: "midi", kf: "silk", kc: "#e3b4a6" }],
-  ["Night out", { t: "halter", tf: "velvet", tc: "#5a2340", k: "mini", kf: "velvet", kc: "#5a2340" }],
-  ["Gallery", { t: "boat", tf: "velvet", tc: "#b4543c", k: "midi", kf: "linen", kc: "#efe6d6" }],
+  ["Evening", { t: "halter", tf: "silk", tc: "#1f5a48", k: "maxi", kf: "silk", kc: "#1f5a48", j: "", jf: "velvet", jc: "#3a3f47" }],
+  ["Weekend", { t: "tee", tf: "linen", tc: "#efe6d6", k: "wide", kf: "linen", kc: "#2f4a78", j: "", jf: "linen", jc: "#d9c3a0" }],
+  ["Office", { t: "blouse", tf: "silk", tc: "#efe6d6", k: "slim", kf: "linen", kc: "#3a3f47", j: "jacket", jf: "linen", jc: "#3a3f47" }],
+  ["Garden party", { t: "cami", tf: "silk", tc: "#e3b4a6", k: "midi", kf: "silk", kc: "#e3b4a6", j: "", jf: "linen", jc: "#efe6d6" }],
+  ["Night out", { t: "halter", tf: "velvet", tc: "#5a2340", k: "mini", kf: "velvet", kc: "#5a2340", j: "", jf: "velvet", jc: "#3a3f47" }],
+  ["Gallery", { t: "boat", tf: "velvet", tc: "#b4543c", k: "midi", kf: "linen", kc: "#efe6d6", j: "jacket", jf: "velvet", jc: "#5a2340" }],
 ];
-export const WARDROBE_FILES = ["w-base", ...Object.keys(W_FABS).flatMap((f) => [...Object.keys(W_TOPS).map((t) => `w-top-${t}-${f}`), ...Object.keys(W_SKIRTS).map((k) => `w-skirt-${k}-${f}`)])].map((n) => `wardrobe/${n}.webp`);
+const wBottom = (k, f) => `w-${W_PANTS.includes(k) ? "pants" : "skirt"}-${k}-${f}`;
+export const WARDROBE_FILES = ["w-base", ...Object.keys(W_FABS).flatMap((f) => [...Object.keys(W_TOPS).map((t) => `w-top-${t}-${f}`), ...W_SLEEVED.map((t) => `w-slv-${t}-${f}`), ...Object.keys(W_SKIRTS).map((k) => wBottom(k, f)), `w-jacket-${f}`])].map((n) => `wardrobe/${n}.webp`);
 const WARDJS = `<script>(function(){var W=document.querySelector('.f-ward');if(!W)return;var B=W.dataset.base,cache={},tmp=document.createElement('canvas'),tx=tmp.getContext('2d');
 function im(n){return cache[n]||(cache[n]=new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=B+n+'.webp'}))}
 function tint(i,c,w,h){tmp.width=w;tmp.height=h;tx.drawImage(i,0,0,w,h);tx.globalCompositeOperation='multiply';tx.fillStyle=c;tx.fillRect(0,0,w,h);tx.globalCompositeOperation='destination-in';tx.drawImage(i,0,0,w,h);tx.globalCompositeOperation='source-over';return tmp}
-function paint(cv,S){var my=cv._n=(cv._n||0)+1,x=cv.getContext('2d'),w=cv.width,h=cv.height;return Promise.all([im('w-base'),im('w-top-'+S.t+'-'+S.tf),im('w-skirt-'+S.k+'-'+S.kf)]).then(function(a){if(my!=cv._n)return;x.clearRect(0,0,w,h);if(a[0])x.drawImage(a[0],0,0,w,h);if(a[1])x.drawImage(tint(a[1],S.tc,w,h),0,0);if(a[2])x.drawImage(tint(a[2],S.kc,w,h),0,0);cv.classList.add('ready')})}
+function paint(cv,S){var my=cv._n=(cv._n||0)+1,x=cv.getContext('2d'),w=cv.width,h=cv.height;var Q=W.dataset.pants.split(','),V=W.dataset.sleeved.split(',');return Promise.all([im('w-base'),im('w-top-'+S.t+'-'+S.tf),im('w-'+(Q.indexOf(S.k)<0?'skirt':'pants')+'-'+S.k+'-'+S.kf),V.indexOf(S.t)<0?null:im('w-slv-'+S.t+'-'+S.tf),S.j?im('w-jacket-'+S.jf):null]).then(function(a){if(my!=cv._n)return;x.clearRect(0,0,w,h);if(a[0])x.drawImage(a[0],0,0,w,h);[[1,S.tc],[2,S.kc],[3,S.tc],[4,S.jc]].forEach(function(q){if(a[q[0]])x.drawImage(tint(a[q[0]],q[1],w,h),0,0)});cv.classList.add('ready')})}
 [].forEach.call(document.querySelectorAll('canvas[data-look]'),function(c){var go=function(){paint(c,JSON.parse(c.dataset.look))};if('IntersectionObserver' in window){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:'300px'});o.observe(c)}else go()});
-var cv=W.querySelector('canvas'),S=JSON.parse(W.dataset.start),hist=[],on='both',N=JSON.parse(W.dataset.names),cap=W.querySelector('.f-cap'),ask=W.querySelector('.f-ask');
+var cv=W.querySelector('canvas'),S=JSON.parse(W.dataset.start),hist=[],on='both',T={both:['t','k','j'],top:['t'],skirt:['k'],jacket:['j']},N=JSON.parse(W.dataset.names),cap=W.querySelector('.f-cap'),ask=W.querySelector('.f-ask');
 function cn(c){for(var i=0;i<N.c.length;i++)if(N.c[i][1]==c)return N.c[i][0].toLowerCase();return''}
-function mark(){[].forEach.call(W.querySelectorAll('[data-k]'),function(b){var k=b.dataset.k,v=b.dataset.v,y=k=='t'?S.t==v:k=='k'?S.k==v:k=='f'?(on!='skirt'&&S.tf==v)||(on!='top'&&S.kf==v):k=='c'?(on!='skirt'&&S.tc==v)||(on!='top'&&S.kc==v):k=='on'?on==v:k=='look'?JSON.stringify(N.l[v][1])==JSON.stringify(S):false;b.classList.toggle('on',y)});
-var txt=N.t[S.t]+' in '+cn(S.tc)+' '+N.f[S.tf].toLowerCase()+', '+N.k[S.k].toLowerCase()+' in '+cn(S.kc)+' '+N.f[S.kf].toLowerCase();cap.textContent=txt;if(ask&&ask.dataset.to)ask.href='mailto:'+ask.dataset.to+'?subject='+encodeURIComponent('Outfit: '+txt)}
+function mark(){[].forEach.call(W.querySelectorAll('[data-k]'),function(b){var k=b.dataset.k,v=b.dataset.v,y=k=='t'?S.t==v:k=='k'?S.k==v:k=='j'?(S.j||'')==v:k=='f'||k=='c'?T[on].some(function(q){return(q!='j'||S.j)&&S[q+k]==v}):k=='on'?on==v:k=='look'?JSON.stringify(N.l[v][1])==JSON.stringify(S):false;b.classList.toggle('on',y)});
+var txt=N.t[S.t]+' in '+cn(S.tc)+' '+N.f[S.tf].toLowerCase()+', '+N.k[S.k].toLowerCase()+' in '+cn(S.kc)+' '+N.f[S.kf].toLowerCase()+(S.j?', jacket in '+cn(S.jc)+' '+N.f[S.jf].toLowerCase():'');cap.textContent=txt;if(ask&&ask.dataset.to)ask.href='mailto:'+ask.dataset.to+'?subject='+encodeURIComponent('Outfit: '+txt)}
 function set(p){hist.push(JSON.stringify(S));if(hist.length>30)hist.shift();for(var k in p)S[k]=p[k];paint(cv,S);mark()}
 W.addEventListener('click',function(e){var b=e.target.closest('[data-k],[data-do],[data-tab]');if(!b)return;var k=b.dataset.k,v=b.dataset.v;
 if(b.dataset.do=='undo'){if(hist.length){S=JSON.parse(hist.pop());paint(cv,S);mark()}return}
-if(b.dataset.do=='mix'){var r=function(o){var a=Object.keys(o);return a[Math.floor(Math.random()*a.length)]},c=function(){return N.c[Math.floor(Math.random()*N.c.length)][1]},f=r(N.f),same=Math.random()<.5,c1=c();set({t:r(N.t),k:r(N.k),tf:f,kf:same?f:r(N.f),tc:c1,kc:same?c1:c()});return}
+if(b.dataset.do=='mix'){var r=function(o){var a=Object.keys(o);return a[Math.floor(Math.random()*a.length)]},c=function(){return N.c[Math.floor(Math.random()*N.c.length)][1]},f=r(N.f),same=Math.random()<.5,c1=c();set({t:r(N.t),k:r(N.k),tf:f,kf:same?f:r(N.f),tc:c1,kc:same?c1:c(),j:Math.random()<.35?'jacket':'',jf:r(N.f),jc:c()});return}
 if(b.dataset.tab){[].forEach.call(W.querySelectorAll('[data-tab]'),function(x){x.classList.toggle('on',x==b)});[].forEach.call(W.querySelectorAll('[data-pane]'),function(x){x.hidden=x.dataset.pane!=b.dataset.tab});return}
 if(k=='on'){on=v;mark();return}
 if(k=='look'){set(N.l[v][1]);return}
-if(k=='t'||k=='k'){var p={};p[k]=v;set(p);return}
-if(k=='f'){set(on=='top'?{tf:v}:on=='skirt'?{kf:v}:{tf:v,kf:v});return}
-if(k=='c'){set(on=='top'?{tc:v}:on=='skirt'?{kc:v}:{tc:v,kc:v})}});
+if(k=='t'||k=='k'||k=='j'){var p={};p[k]=v;set(p);return}
+if(k=='f'||k=='c'){var p={};T[on].forEach(function(q){p[q+k]=v});set(p)}});
 paint(cv,S);mark()})();</scr` + `ipt>`;
 function fashion(X) {
   const { h, c, name, NM, t } = X;
@@ -584,19 +587,20 @@ ${bar ? `<p class="f-bar">${h(bar)}</p>` : ""}
   <div class="f-side r">${to ? `<a href="mailto:${h(to)}">Ask us</a>` : ""}<a href="#shop">${ic(I.bag, 1.400)}Bag (0)</a></div>
   <nav><a href="#top">Dressing room</a>${cats.map((s) => `<a href="#shop">${h(s[0])}</a>`).join("")}<a href="#about">${h(c.aboutTitle || "About")}</a></nav>
 </header>
-<section class="f-ward" id="top" data-base="${h(base)}" data-start="${look(0)}" data-names="${h(JSON.stringify(names))}">
+<section class="f-ward" id="top" data-base="${h(base)}" data-start="${look(0)}" data-names="${h(JSON.stringify(names))}" data-pants="${W_PANTS.join(",")}" data-sleeved="${W_SLEEVED.join(",")}">
   <div class="f-stage" style="background:${bgs[0]}"><canvas width="900" height="1125" role="img" aria-label="A dress form wearing the outfit you choose"></canvas>
     <div class="f-acts"><button data-do="mix">Surprise me</button><button data-do="undo">Undo</button></div></div>
   <div class="f-panel">
     <p class="f-eye">The dressing room</p>
     <h1>${h(c.tagline || name)}</h1>
     ${c.intro ? `<p class="f-in">${h(c.intro)}</p>` : ""}
-    <div class="f-tabs"><button data-tab="looks" class="on">Looks</button><button data-tab="top">Tops</button><button data-tab="skirt">Skirts</button><button data-tab="fab">Fabric</button><button data-tab="col">Color</button></div>
-    <div class="f-pane" data-pane="looks">${W_LOOKS.map(([n, l], i) => `<button data-k="look" data-v="${i}"><i style="background:${l.tc}"></i><i style="background:${l.kc}"></i>${h(n)}</button>`).join("")}</div>
+    <div class="f-tabs"><button data-tab="looks" class="on">Looks</button><button data-tab="top">Tops</button><button data-tab="skirt">Bottoms</button><button data-tab="jacket">Jacket</button><button data-tab="fab">Fabric</button><button data-tab="col">Color</button></div>
+    <div class="f-pane" data-pane="looks">${W_LOOKS.map(([n, l], i) => `<button data-k="look" data-v="${i}"><i style="background:${l.j ? l.jc : l.tc}"></i><i style="background:${l.kc}"></i>${h(n)}</button>`).join("")}</div>
     <div class="f-pane" data-pane="top" hidden>${chips("t", W_TOPS)}</div>
     <div class="f-pane" data-pane="skirt" hidden>${chips("k", W_SKIRTS)}</div>
-    <div class="f-pane" data-pane="fab" hidden><div class="f-on">For ${chips("on", { both: "Both", top: "Top", skirt: "Skirt" })}</div>${chips("f", W_FABS)}</div>
-    <div class="f-pane f-cols" data-pane="col" hidden><div class="f-on">For ${chips("on", { both: "Both", top: "Top", skirt: "Skirt" })}</div>${W_COLS.map(([n, v]) => `<button data-k="c" data-v="${v}" title="${h(n)}" aria-label="${h(n)}" style="--c:${v}"></button>`).join("")}</div>
+    <div class="f-pane" data-pane="jacket" hidden>${chips("j", W_JACKETS)}</div>
+    <div class="f-pane" data-pane="fab" hidden><div class="f-on">For ${chips("on", { both: "All", top: "Top", skirt: "Bottom", jacket: "Jacket" })}</div>${chips("f", W_FABS)}</div>
+    <div class="f-pane f-cols" data-pane="col" hidden><div class="f-on">For ${chips("on", { both: "All", top: "Top", skirt: "Bottom", jacket: "Jacket" })}</div>${W_COLS.map(([n, v]) => `<button data-k="c" data-v="${v}" title="${h(n)}" aria-label="${h(n)}" style="--c:${v}"></button>`).join("")}</div>
     <p class="f-wear">You are looking at</p><p class="f-cap"></p>
     <a class="f-link f-ask" data-to="${h(to)}" href="${to ? `mailto:${h(to)}` : "#visit"}">${h(c.cta && !/shop/i.test(c.cta) ? c.cta : "Ask about this outfit")}</a>
   </div>
@@ -638,7 +642,7 @@ canvas.ready{opacity:1}
 .f-panel{max-width:480px}
 .f-panel h1{font-size:clamp(38px,4.200vw,62px);letter-spacing:-.01em}
 .f-in{margin-top:18px;max-width:340px;color:var(--muted);font-size:15px}
-.f-tabs{display:flex;gap:26px;margin-top:40px;border-bottom:1px solid var(--line)}
+.f-tabs{display:flex;gap:20px;margin-top:40px;border-bottom:1px solid var(--line)}
 .f-tabs button{font:500 11px var(--f-ui);letter-spacing:.2em;text-transform:uppercase;padding:0 0 12px;color:var(--muted);border-bottom:1px solid transparent;margin-bottom:-1px}
 .f-tabs button.on{color:var(--ink);border-color:var(--ink)}
 .f-pane{display:flex;flex-wrap:wrap;gap:8px;padding:20px 0 4px;min-height:104px;align-content:flex-start}
