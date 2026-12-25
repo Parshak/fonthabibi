@@ -40,6 +40,7 @@ export const PARTS = {
     ["phone", "Phone number as big as the headline"],
     ["hours", "Hours and address under the headline"],
     ["badges", "Your three numbers as badges"],
+    ["ask", "A short enquiry bar: two or three boxes and a button"],
   ],
   dock: [
     ["none", "No bar on phones"],
@@ -155,11 +156,11 @@ const OWN = {
 const OWN2 = {
   restaurant: { lead: "hours" }, bakery: { lead: "hours" }, grocery: { lead: "hours", dock: "cta" },
   barber: { lead: "badges", dock: "cta", strip: "badges" }, beauty: { lead: "none", dock: "cta" }, fitness: { lead: "badges", dock: "cta" },
-  medical: { lead: "phone", dock: "cta" }, finance: { lead: "none", contact: "form" }, realestate: { lead: "none", contact: "form", dock: "cta" },
-  trades: { lead: "phone", dock: "cta", contact: "form", strip: "badges" }, automotive: { lead: "phone", dock: "cta" }, tech: { lead: "none" },
-  education: { lead: "badges", contact: "form" }, kids: { lead: "hours" }, wedding: { lead: "none", contact: "form" }, fashion: { lead: "none" },
-  art: { lead: "hours" }, nightlife: { lead: "hours", dock: "cta" }, travel: { lead: "badges", contact: "form" }, community: { lead: "hours" },
-  agency: { lead: "none", contact: "form" }, publishing: { lead: "none" }, gaming: { lead: "badges" }, portfolio: { lead: "none", contact: "form" },
+  medical: { lead: "phone", dock: "cta" }, finance: { lead: "none", contact: "form" }, realestate: { lead: "ask", contact: "form", dock: "cta" },
+  trades: { lead: "phone", dock: "cta", contact: "form", strip: "badges" }, automotive: { lead: "phone", dock: "cta" }, tech: { lead: "ask" },
+  education: { lead: "badges", contact: "form" }, kids: { lead: "ask" }, wedding: { lead: "ask", contact: "form" }, fashion: { lead: "none" },
+  art: { lead: "hours" }, nightlife: { lead: "hours", dock: "cta" }, travel: { lead: "ask", contact: "form" }, community: { lead: "hours" },
+  agency: { lead: "none", contact: "form" }, publishing: { lead: "ask" }, gaming: { lead: "badges" }, portfolio: { lead: "none", contact: "form" },
 };
 export function designFor(biz) {
   const d = OWN[biz]; if (!d) return PRESETS[0];
@@ -346,7 +347,9 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
     phone: has("phone") ? `<a class="bigcall" href="tel:${tel(c.phone)}"><small>Call now</small>${h(c.phone)}</a>` : "",
     hours: hours.length || has("address") ? `<div class="herohours">${hours.length ? `<span class="open" hidden></span>` : ""}${hours.slice(0, 3).map((l) => `<span>${h(l)}</span>`).join("")}${has("address") ? `<a href="${mapURL(c.address)}" target="_blank" rel="noopener">${h(c.address)}</a>` : ""}</div>` : "",
     badges: (c.facts || []).filter((f) => f && f[0]).length ? `<ul class="badges">${(c.facts || []).filter((f) => f && f[0]).map(([n, l]) => `<li><b>${h(n)}</b><span>${h(l)}</span></li>`).join("")}</ul>` : "",
+    ask: has("email") && lines(String(c.askBar || "").replace(/\|/g, "\n")).length ? `<form class="askbar" data-to="${h(c.email)}" data-sub="${h(name)}">${lines(String(c.askBar).replace(/\|/g, "\n")).slice(0, 3).map((l, i) => `<label><span>${h(l)}</span><input name="a${i}" aria-label="${h(l)}" placeholder="${h(l)}"></label>`).join("")}<button class="btn" type="submit">${h(c.cta || "Send")}</button></form>` : "",
   }[LEAD];
+  const askJS = LEAD === "ask" && leadHTML ? `<script>(function(){var f=document.querySelector('form.askbar');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var b=[];f.querySelectorAll('label').forEach(function(l){b.push(l.querySelector('span').textContent+': '+l.querySelector('input').value)});location.href='mailto:'+f.dataset.to+'?subject='+encodeURIComponent('Website enquiry: '+f.dataset.sub)+'&body='+encodeURIComponent(b.join('\\n'))})})();</scr` + `ipt>` : "";
   const dockHTML = DOCK === "cta" ? `<div class="dock">${has("phone") ? `<a class="btn ghost" href="tel:${tel(c.phone)}">Call</a>` : ""}<a class="btn" href="${ctaHref}">${h(c.cta || "Get in touch")}</a></div>` : "";
   const topHTML = TOP === "call" ? `<div class="topbar"><div class="in"><span>${h(hours[0] || c.tagline || "")}</span><a href="tel:${tel(c.phone)}">Call ${h(c.phone)}</a></div></div>` : "";
   const noticeHTML = has("notice") ? `<div class="notice"><div class="in">${h(c.notice)}</div></div>` : "";
@@ -572,7 +575,7 @@ h3{font-size:20px;line-height:1.25}
 .hero-world h1{color:#fff;text-shadow:0 2px 24px rgba(9,11,44,.55)}
 .hero-world .lead{color:rgba(255,255,255,.9);text-shadow:0 1px 12px rgba(9,11,44,.6)}
 .hero-world .kicker{color:#ffd9a0}
-.hero-world .btn.ghost{color:#fff;border-color:rgba(255,255,255,.65);background:rgba(9,11,44,.25)}
+.hero-world .btn.ghost{color:#fff!important;border-color:rgba(255,255,255,.65)!important;background:rgba(9,11,44,.25)!important}
 .hero-world .bigcall,.hero-world .herohours,.hero-world .herohours a{color:#fff}
 .hero-world .open{color:var(--ink)}
 .hero-world .bigcall small{color:rgba(255,255,255,.8)}
@@ -661,6 +664,13 @@ h3{font-size:20px;line-height:1.25}
 .x-list .spec li{font:700 12px var(--f-ui);padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,var(--bg));border:1px solid var(--line)}
 .bigcall{display:inline-grid;margin-top:22px;text-decoration:none;font:var(--w-display) clamp(38px,5.6vw,68px)/1 var(--f-display);color:var(--accent)}
 .bigcall small{font:700 13px var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.askbar{display:flex;gap:8px;margin-top:24px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--r-sm) + 8px);box-shadow:0 10px 30px rgba(0,0,0,.12);max-width:640px}
+.askbar label{flex:1;min-width:0}
+.askbar label span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.askbar input{width:100%;height:100%;min-height:50px;border:0;background:var(--ph);border-radius:var(--r-sm);padding:0 14px;font:500 15.5px var(--f-body);color:var(--ink)}
+.askbar input::placeholder{color:var(--muted);opacity:1}
+.askbar .btn{white-space:nowrap}
+.hero .askbar + .btns .btn:first-child{display:none}
 .herohours{display:grid;gap:4px;margin-top:22px;font:600 15px/1.5 var(--f-ui);justify-items:start}
 .pos-center .herohours{justify-items:center}
 .herohours .open{margin:0 0 6px}
@@ -837,6 +847,7 @@ form.ask small{color:var(--muted);font-size:13px}
   .hero-world .in{display:flex;flex-direction:column;min-height:100svh;padding-top:124px;padding-bottom:26px}
   .has-world .nav-center .in{flex-direction:column;align-items:flex-start;gap:6px}
   .has-world .nav-center nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%;white-space:nowrap;scrollbar-width:none}
+  .askbar{flex-direction:column}
   .hero-world .herohours{margin-top:14px}
   .hero-world .herohours span:not(.open),.hero-world .herohours a{display:none}
   .hero-world .txt{flex:1;display:flex;flex-direction:column}
@@ -888,7 +899,7 @@ ${ORDER.map((k) => SEC[k] || "").join("\n")}
 </main>
 ${footer}
 ${dockHTML}
-${sceneJS}${hoursJS}${extraJS}${listJS}${formJS}
+${sceneJS}${hoursJS}${extraJS}${listJS}${formJS}${askJS}
 </body>
 </html>
 `;

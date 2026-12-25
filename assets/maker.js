@@ -57,6 +57,8 @@ const kitOf = (s) => { const list = kitsFor(s.biz); return list[((s.kit % list.l
 const ASK = { realestate: "Address of the property you want valued", trades: "What needs fixing or building?", wedding: "Your date and number of guests", travel: "Where and when do you want to go?", finance: "What do you need help with?", education: "Which class, and what year is the student in?", agency: "Tell us about the project", portfolio: "Tell me about the project" };
 // The slim notice bar at the very top: real sites use it for the one thing that is new this week.
 const NOTE = { restaurant: "Now taking bookings for New Year's Eve", bakery: "Order holiday cakes by Thursday", grocery: "Free delivery this week on orders over $50", barber: "Walk-ins welcome before 11 am", beauty: "Gift cards for any treatment, ready in a minute", fitness: "First class free this month", medical: "New patients welcome. Same-day appointments most days", finance: "Tax returns due soon. Book a free first call", realestate: "Thinking of selling? Free appraisal this month", trades: "Emergency call-outs, day and night", automotive: "Book your service online in two minutes", tech: "New: the team plan is here", education: "Enrolments open for next term", kids: "Tours every Tuesday and Thursday morning", wedding: "Now booking dates for next season", fashion: "New season is in. Free shipping this week", art: "New show opens Friday night", nightlife: "This Saturday: doors at 8", travel: "Early booking offer for next season", community: "Volunteers needed this Saturday", agency: "Now booking projects for next quarter", publishing: "The new issue is out", gaming: "New update out now", portfolio: "Open for new work from next month" };
+// The enquiry bar on the first screen: its boxes, per kind of business.
+const ASKBAR = { realestate: "Suburb or postcode | Buy, rent or sell?", travel: "Where to? | When? | How many people?", wedding: "Your date | Number of guests", kids: "Your child's age | Your suburb", tech: "Your work email", publishing: "Your email" };
 const sampleWords = (biz) => {
   const b = BIZ[biz] || BIZ.portfolio;
   return {
@@ -64,7 +66,7 @@ const sampleWords = (biz) => {
     servicesTitle: b.servicesTitle, services: b.s.map((x) => [...x]),
     aboutTitle: b.aboutTitle, about: b.about, facts: b.facts.map((x) => [...x]),
     galleryTitle: "Gallery", contactTitle: "Get in touch",
-    formAsk: ASK[biz] || "What do you need?", notice: NOTE[biz] || "",
+    formAsk: ASK[biz] || "What do you need?", notice: NOTE[biz] || "", askBar: ASKBAR[biz] || "Your name | What do you need?",
     extraKind: b.x?.[0] || "", extraTitle: b.x?.[1] || "", extra: b.x?.[2] || "",
     phone: "0400 000 000", email: "hello@example.com", address: "1 Example Street, Your Suburb", hours: b.hours,
     instagram: "", facebook: "", tiktok: "",
@@ -164,6 +166,7 @@ const FIELDS = [
   ["tagline", "Big headline", "One short line. What should people feel or know first?"],
   ["intro", "A sentence under it", "What you do, for who, and where.", "area"],
   ["cta", "Main button", "What should visitors do? For example: Book now, Call us, Get a quote."],
+  ["askBar", "Boxes in the enquiry bar", "Shown on designs with an enquiry bar on the first screen. Up to three, with | between them. The answers arrive in your email."],
   ["notice", "Notice at the very top", "A short line for news: holiday hours, an offer, a deadline. Empty it to hide the bar."],
 ];
 const CONTACT = [
@@ -427,6 +430,7 @@ async function start() {
   S = load();
   if (S && !BIZ[S.biz]) S = null;
   // A site saved before the business parts existed gets its part now.
+  if (S && S.c && S.c.askBar === undefined) Object.assign(S.c, { askBar: ASKBAR[S.biz] || "Your name | What do you need?", notice: "" });
   if (S && S.c && S.c.extraKind === undefined) { const x = BIZ[S.biz].x || []; Object.assign(S.c, { extraKind: x[0] || "", extraTitle: x[1] || "", extra: x[2] || "" }); }
   if (S) { S.photos = S.photos || { gallery: [] }; S.photos.gallery = S.photos.gallery || []; }
   const q = new URLSearchParams(location.search);
