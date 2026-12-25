@@ -10,7 +10,7 @@
    ============================================================ */
 import { loadData, esc, flash } from "./fh-core.js?v=20261224a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225k";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor } from "./site-gen.js?v=20261225m";
 import { BIZ } from "./site-content.js?v=20261225g";
 
 /* Payment: put the checkout link here when it is ready (for example a
@@ -55,6 +55,8 @@ const kitsFor = (biz) => {
 const kitOf = (s) => { const list = kitsFor(s.biz); return list[((s.kit % list.length) + list.length) % list.length]; };
 // The first question on the short contact form, per kind of business.
 const ASK = { realestate: "Address of the property you want valued", trades: "What needs fixing or building?", wedding: "Your date and number of guests", travel: "Where and when do you want to go?", finance: "What do you need help with?", education: "Which class, and what year is the student in?", agency: "Tell us about the project", portfolio: "Tell me about the project" };
+// The slim notice bar at the very top: real sites use it for the one thing that is new this week.
+const NOTE = { restaurant: "Now taking bookings for New Year's Eve", bakery: "Order holiday cakes by Thursday", grocery: "Free delivery this week on orders over $50", barber: "Walk-ins welcome before 11 am", beauty: "Gift cards for any treatment, ready in a minute", fitness: "First class free this month", medical: "New patients welcome. Same-day appointments most days", finance: "Tax returns due soon. Book a free first call", realestate: "Thinking of selling? Free appraisal this month", trades: "Emergency call-outs, day and night", automotive: "Book your service online in two minutes", tech: "New: the team plan is here", education: "Enrolments open for next term", kids: "Tours every Tuesday and Thursday morning", wedding: "Now booking dates for next season", fashion: "New season is in. Free shipping this week", art: "New show opens Friday night", nightlife: "This Saturday: doors at 8", travel: "Early booking offer for next season", community: "Volunteers needed this Saturday", agency: "Now booking projects for next quarter", publishing: "The new issue is out", gaming: "New update out now", portfolio: "Open for new work from next month" };
 const sampleWords = (biz) => {
   const b = BIZ[biz] || BIZ.portfolio;
   return {
@@ -62,7 +64,7 @@ const sampleWords = (biz) => {
     servicesTitle: b.servicesTitle, services: b.s.map((x) => [...x]),
     aboutTitle: b.aboutTitle, about: b.about, facts: b.facts.map((x) => [...x]),
     galleryTitle: "Gallery", contactTitle: "Get in touch",
-    formAsk: ASK[biz] || "What do you need?",
+    formAsk: ASK[biz] || "What do you need?", notice: NOTE[biz] || "",
     extraKind: b.x?.[0] || "", extraTitle: b.x?.[1] || "", extra: b.x?.[2] || "",
     phone: "0400 000 000", email: "hello@example.com", address: "1 Example Street, Your Suburb", hours: b.hours,
     instagram: "", facebook: "", tiktok: "",
@@ -162,6 +164,7 @@ const FIELDS = [
   ["tagline", "Big headline", "One short line. What should people feel or know first?"],
   ["intro", "A sentence under it", "What you do, for who, and where.", "area"],
   ["cta", "Main button", "What should visitors do? For example: Book now, Call us, Get a quote."],
+  ["notice", "Notice at the very top", "A short line for news: holiday hours, an offer, a deadline. Empty it to hide the bar."],
 ];
 const CONTACT = [
   ["phone", "Phone", "The main button and Call button dial this."],

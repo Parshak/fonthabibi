@@ -349,6 +349,7 @@ ${box(".s-soft")}{border-color:transparent;box-shadow:0 24px 60px -28px color-mi
   }[LEAD];
   const dockHTML = DOCK === "cta" ? `<div class="dock">${has("phone") ? `<a class="btn ghost" href="tel:${tel(c.phone)}">Call</a>` : ""}<a class="btn" href="${ctaHref}">${h(c.cta || "Get in touch")}</a></div>` : "";
   const topHTML = TOP === "call" ? `<div class="topbar"><div class="in"><span>${h(hours[0] || c.tagline || "")}</span><a href="tel:${tel(c.phone)}">Call ${h(c.phone)}</a></div></div>` : "";
+  const noticeHTML = has("notice") ? `<div class="notice"><div class="in">${h(c.notice)}</div></div>` : "";
   const nav = {
     bar: `<header class="nav nav-bar"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav>${cta.replace('class="btn"', 'class="btn sm"')}</div></header>`,
     center: `<header class="nav nav-center"><div class="in"><a class="logo" href="#top">${h(name)}</a><nav>${links.map(([a, l]) => `<a href="${a}">${h(l)}</a>`).join("")}</nav></div></header>`,
@@ -565,7 +566,7 @@ h3{font-size:20px;line-height:1.25}
 .hero-world .bigcall,.hero-world .herohours,.hero-world .herohours a{color:#fff}
 .hero-world .open{color:var(--ink)}
 .hero-world .bigcall small{color:rgba(255,255,255,.8)}
-.has-world .nav{position:absolute;left:0;right:0;background:transparent;backdrop-filter:none;border:0}
+.has-world .nav{position:absolute;top:auto;left:0;right:0;background:transparent;backdrop-filter:none;border:0}
 .has-world .nav:not(.nav-pill) .logo,.has-world .nav:not(.nav-pill) nav a{color:#fff}
 .has-world .nav:not(.nav-pill) nav a{opacity:.88}
 .has-world .nav-center .in{flex-direction:row}
@@ -610,6 +611,8 @@ h3{font-size:20px;line-height:1.25}
 .hero-stack .in .lead{margin-top:0}
 .hero-stack .kicker{grid-column:1/-1;margin:0}
 .hero-stack .btns{grid-column:2}
+.notice{background:var(--ink);color:var(--bg);font:600 13.5px/1.35 var(--f-ui);text-align:center}
+.notice .in{padding-top:8px;padding-bottom:8px}
 .topbar{background:var(--accent);color:var(--accent-ink);font:700 14px var(--f-ui)}
 .topbar .in{display:flex;justify-content:space-between;gap:16px;padding-top:9px;padding-bottom:9px}
 .topbar a{text-decoration:none;white-space:nowrap}
@@ -867,7 +870,7 @@ form.ask small{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body class="f-${L.finish} s-${STYLE}${WORLD ? " has-world" : ""}">
-${topHTML}${nav}
+${noticeHTML}${topHTML}${nav}
 <main>
 ${hero}
 ${stripHTML}
