@@ -61,48 +61,27 @@ nav b{font-family:"DM Serif Display";font-size:26px;font-weight:400;margin-right
 .menu{position:relative;padding:14vh 4vw 12vh;background:var(--bg2);transition:background .5s}
 .menu h2{font-size:clamp(40px,9vw,150px);line-height:.85;text-align:center}
 .menu h2 em{color:var(--word);font-style:italic}
-.pick{display:flex;justify-content:center;gap:8px;margin:4vh 0 0;font-size:13px;font-weight:700;align-items:center}
-.pick button{padding:9px 16px;border-radius:99px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font:inherit;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.pick button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
 #mv{max-width:1320px;margin:0 auto}
-.price{font-weight:900;font-stretch:125%;font-style:italic}
-/* 1 glass shelf */
-.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:130px 1.8vw;padding-top:140px}
-.shelf .c{position:relative;padding:92px 20px 18px;border-radius:26px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px var(--glow),inset 0 1px 0 var(--edge);transition:transform .35s}
-.shelf .c img{position:absolute;left:50%;top:-104px;width:190px;height:185px;object-fit:contain;object-position:50% 100%;margin-left:-95px;filter:drop-shadow(0 16px 14px rgba(60,20,0,.3));transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.shelf .c:hover{transform:translateY(-6px)}.shelf .c:hover img{transform:translateY(-14px) rotate(-6deg) scale(1.08)}
-.shelf h3{font-size:19px;line-height:1}.shelf p{font-size:13.5px;line-height:1.4;opacity:.8;margin:6px 0 14px;min-height:38px}
-.shelf .b{display:flex;justify-content:space-between;align-items:center}.shelf .price{font-size:24px;color:var(--acc)}
-.add{width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:var(--on);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
 /* 2 build your tray */
-.build{display:grid;grid-template-columns:1.1fr 1fr;gap:3vw;padding-top:6vh;align-items:start}
+.build{display:grid;grid-template-columns:1fr 1.15fr;gap:3vw;padding-top:6vh;align-items:start}
 .foods{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .foods button{position:relative;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center;padding:0 0 6px}
 .foods i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--bg1),transparent 70%),var(--glass);border:1px solid var(--edge);box-shadow:0 10px 26px var(--glow)}
 .foods img{position:absolute;left:4%;top:-4%;width:92%;height:auto;transition:transform .35s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 10px 8px rgba(60,20,0,.28))}
 .foods button:hover img{transform:translateY(-8px) scale(1.08)}.foods button:active img{transform:scale(.9)}
-.foods b{display:block;font-size:14px;margin-top:8px;line-height:1.15}.foods span{font-size:13px;opacity:.75}
+.foods b{display:block;font-size:14px;margin-top:8px;line-height:1.15}.foods span{display:block;font-size:12.5px;opacity:.75;line-height:1.25;margin-top:2px}
 .tray{position:sticky;top:90px;border-radius:34px;padding:22px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 22px 60px var(--glow),inset 0 1px 0 var(--edge)}
 .tray h3{font-size:22px}
-.well{position:relative;height:250px;margin:14px 0;border-radius:24px;background:linear-gradient(#d9d9d9,#f4f4f4);box-shadow:inset 0 8px 18px rgba(0,0,0,.28),inset 0 -2px 0 #fff;overflow:hidden}
-.well:before{content:"Tap food to fill your tray";position:absolute;inset:0;display:grid;place-items:center;color:#8a8a8a;font-weight:700}
-.well.has:before{content:none}
-.well img{position:absolute;width:118px;height:auto;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3));animation:land .5s cubic-bezier(.3,1.5,.5,1) both}
-@keyframes land{from{transform:translateY(-260px) rotate(-30deg)}}
-.tot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tot .price{font-size:34px}
+.well{position:relative;margin:6px -10px 4px;aspect-ratio:1500/900}
+.well>img.t{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 22px 18px rgba(40,15,0,.35))}
+.well>b{position:absolute;left:0;right:0;top:44%;text-align:center;color:#8a7a6a;font-weight:700;font-size:15px;z-index:1;transition:opacity .3s}
+.well.has>b{opacity:0}
+.well img.f{position:absolute;height:auto;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 5px rgba(0,0,0,.35));animation:land .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes land{from{transform:translate(-50%,-260%) rotate(-25deg);opacity:0}}
+.range{font-size:14px;line-height:1.35}.range b{display:block;font-size:22px}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .tray ul{list-style:none;padding:0;font-size:13.5px;margin:0 0 12px;opacity:.85;min-height:20px}
 .ghost{background:none;border:1.5px solid var(--ink);color:var(--ink)}
-/* 3 the long list */
-.long{padding-top:5vh}
-.long a{position:relative;display:grid;grid-template-columns:70px 1fr auto 190px;align-items:center;gap:18px;padding:22px 14px;border-top:2px solid var(--ink);transition:background .25s,color .25s,padding .25s}
-.long a:last-child{border-bottom:2px solid var(--ink)}
-.long .n{font-family:"IBM Plex Mono";font-size:14px}
-.long h3{font-size:clamp(26px,4.6vw,64px);line-height:.9}.long h3 small{display:block;font:500 14px/1.3 Archivo;font-stretch:100%;text-transform:none;letter-spacing:0;margin-top:8px;opacity:.8;font-style:normal}
-.long .price{font-size:clamp(22px,3vw,40px)}
-.long img{position:absolute;right:10px;top:50%;width:160px;height:150px;object-fit:contain;margin-top:-75px;z-index:2;pointer-events:none;filter:drop-shadow(0 14px 12px rgba(60,20,0,.3));transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.long a:nth-child(even) img{transform:rotate(7deg)}.long a:nth-child(odd) img{transform:rotate(-5deg)}
-.long a:hover{background:var(--acc);color:var(--on);padding-left:30px}.long a:hover img{transform:scale(1.35) rotate(0)}
-
 /* visit */
 .visit{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:4vw;align-items:center;padding:13vh 4vw;background:radial-gradient(60vw 60vh at 25% 50%,var(--bg1),var(--bg2));transition:background .5s}
 .visit h2{font-size:clamp(46px,10.5vw,170px);line-height:.82}
@@ -125,9 +104,7 @@ footer p{display:flex;justify-content:space-between;gap:20px;font-size:13px;marg
  .stack{width:118vw;transform:translate(-50%,-40%)}
  .lab{width:44vw}.lab.L{left:4vw;text-align:left}.lab.R{left:auto;right:4vw;text-align:right}
  .lab span{display:none}.lab b{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:inline-block;padding:6px 12px;border-radius:99px;font-size:14px}
- .shelf{grid-template-columns:1fr 1fr;gap:100px 12px;padding-top:110px}.shelf .c{padding:66px 14px 14px}.shelf .c img{width:140px;height:140px;margin-left:-70px;top:-84px}.shelf p{display:none}.shelf h3{font-size:15px;margin-bottom:10px}.shelf .price{font-size:19px}
- .build{grid-template-columns:1fr}.foods{gap:10px}.foods b{font-size:12px}.well{height:200px}.well img{width:92px}.tray{position:static}
- .long a{grid-template-columns:1fr auto;padding:18px 4px 18px 96px;gap:8px}.long .n{display:none}.long img{left:-8px;right:auto;width:96px;height:96px;margin-top:-48px}.long h3 small{font-size:12px}.long a:hover{padding-left:96px}
+ .build{grid-template-columns:1fr}.foods{gap:10px}.foods b{font-size:12px}.foods span{display:none}.tray{position:static;padding:16px}
  .visit{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -154,7 +131,7 @@ footer p{display:flex;justify-content:space-between;gap:20px;font-size:13px;marg
  <div class="tag l">Thigh fillet, 12 hours in the marinade<i></i></div>
  <div class="tag r">Peri peri sauce, made here every morning<i></i></div>
  <p class="sub">Over real charcoal, since 10 this morning.</p>
- <div class="glass"><h4 class="slant">The Lemon Stack</h4><p>Chicken burger, chips and a drink. Ready in 8 minutes.</p><a class="btn" href="#visit">Add to order · $16.90</a></div>
+ <div class="glass"><h4 class="slant">The Lemon Stack</h4><p>Chicken burger, chips and a drink. Ready in 8 minutes. Most meals $10 to $20.</p><a class="btn" href="#menu">Build your tray</a></div>
 </header>
 
 <section class="apart" id="apart">
@@ -176,7 +153,6 @@ footer p{display:flex;justify-content:space-between;gap:20px;font-size:13px;marg
 
 <section class="menu" id="menu">
  <h2 class="slant">On the <em>grill</em></h2>
- <div class="pick" role="group" aria-label="Menu style">Menu style <button data-m="1">1 Glass shelf</button><button data-m="2">2 Build your tray</button><button data-m="3">3 The long list</button></div>
  <div id="mv"></div>
 </section>
 
@@ -206,24 +182,17 @@ footer p{display:flex;justify-content:space-between;gap:20px;font-size:13px;marg
  }
  function ask(){if(!tick)tick=requestAnimationFrame(draw)}
  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);draw();
- var F=[['burger','The Lemon Stack','Thigh fillet, cheese, tomato, peri mayo',16.9],['chicken','Whole chicken','Off the coals every 20 minutes',21],['chips','Chips','Chicken salt, always',6],['corn','Charred corn','Two cobs, lemon butter',4.5],['rice','Garlic rice','Big scoop, herbs on top',5],['tabouli','Tabouli','Chopped this morning',6],['sauce','Garlic sauce','The one everyone asks about',2],['drink','Lemon soda','Squeezed here, lots of ice',4.5]];
- var mv=document.getElementById('mv'),ps=document.querySelectorAll('.pick button'),tray=[];
- function $(n){return n.toFixed(2)}
- function im(f){return '<img src="f-'+f[0]+'.webp" alt="" width="720" height="720" loading="lazy">'}
- function shelf(){mv.innerHTML='<div class="shelf">'+F.map(function(f){return '<div class="c">'+im(f)+'<h3 class="slant">'+f[1]+'</h3><p>'+f[2]+'</p><div class="b"><span class="price">$'+$(f[3])+'</span><button class="add" aria-label="Add '+f[1]+'">+</button></div></div>'}).join('')+'</div>'}
- function longl(){mv.innerHTML='<div class="long">'+F.map(function(f,i){return '<a href="#visit"><span class="n">0'+(i+1)+'</span><h3 class="slant">'+f[1]+'<small>'+f[2]+'</small></h3><span class="price">$'+$(f[3])+'</span><span></span>'+im(f)+'</a>'}).join('')+'</div>'}
- function build(){tray=[];mv.innerHTML='<div class="build"><div class="foods">'+F.map(function(f,i){return '<button data-i="'+i+'"><i></i>'+im(f)+'<b>'+f[1]+'</b><span>$'+$(f[3])+'</span></button>'}).join('')+'</div><div class="tray"><h3 class="slant">Your tray</h3><div class="well" id="well"></div><ul id="tl"></ul><div class="tot"><span class="price" id="tt">$0.00</span><span><button class="btn ghost" id="tc">Clear</button> <a class="btn" id="to" href="tel:0255500142">Call with this order</a></span></div></div></div>';
-  var well=document.getElementById('well');
-  function upd(){var t=0,c={};tray.forEach(function(i){t+=F[i][3];c[i]=(c[i]||0)+1});document.getElementById('tt').textContent='$'+$(t);
-   document.getElementById('tl').innerHTML=Object.keys(c).map(function(i){return '<li>'+c[i]+' × '+F[i][1]+'</li>'}).join('');well.classList.toggle('has',tray.length>0)}
-  mv.querySelector('.foods').onclick=function(e){var b=e.target.closest('button');if(!b||tray.length>=12)return;var i=+b.dataset.i,n=tray.length;tray.push(i);
-   var g=document.createElement('img');g.src='f-'+F[i][0]+'.webp';g.alt='';var w=well.clientWidth,iw=well.clientWidth<420?92:118,cols=Math.max(3,Math.floor(w/(iw*.72)));
-   g.style.left=((n%cols)*(w-iw)/(cols-1))+'px';g.style.top=(8+Math.floor(n/cols)*(iw*.62)+(n%2)*10)+'px';g.style.rotate=((n*37)%24-12)+'deg';well.appendChild(g);upd()};
-  document.getElementById('tc').onclick=function(){tray=[];well.innerHTML='';upd()}}
- function menu(m){ps.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m==m)});[shelf,build,longl][m-1]();try{localStorage.setItem('flame-m',m)}catch(e){}}
- ps.forEach(function(b){b.onclick=function(){menu(+b.dataset.m)}});
- var m0=new URLSearchParams(location.search).get('m');try{m0=m0||localStorage.getItem('flame-m')}catch(e){}
- menu(m0>=1&&m0<=3?+m0:1);
+ var F=[['burger','The Lemon Stack','Thigh fillet, cheese, tomato, peri mayo'],['chicken','Whole chicken','Off the coals every 20 minutes'],['chips','Chips','Chicken salt, always'],['corn','Charred corn','Two cobs, lemon butter'],['rice','Garlic rice','Big scoop, herbs on top'],['tabouli','Tabouli','Chopped this morning'],['sauce','Garlic sauce','The one everyone asks about'],['drink','Lemon soda','Squeezed here, lots of ice']];
+ var SL=[[24,50,19],[41.5,50,19],[58.5,50,19],[76,50,19],[19,76,23],[39.5,76,23],[60.5,76,23],[81,76,23]];
+ var mv=document.getElementById('mv'),tray=[];
+ mv.innerHTML='<div class="build"><div class="foods">'+F.map(function(f,i){return '<button data-i="'+i+'"><i></i><img src="f-'+f[0]+'.webp" alt="" width="720" height="720" loading="lazy"><b>'+f[1]+'</b><span>'+f[2]+'</span></button>'}).join('')+'</div><div class="tray"><h3 class="slant">Your tray</h3><div class="well" id="well"><img class="t" src="tray.webp" alt="" width="1500" height="900"><b>Tap food to fill your tray</b></div><ul id="tl"></ul><div class="tot"><span class="range"><b class="slant">$10 to $20</b>for most meals</span><span><button class="btn ghost" id="tc">Clear</button> <a class="btn" id="to" href="tel:0255500142">Call with this order</a></span></div></div></div>';
+ var well=document.getElementById('well');
+ function upd(){var c={};tray.forEach(function(i){c[i]=(c[i]||0)+1});
+  document.getElementById('tl').innerHTML=tray.length?Object.keys(c).map(function(i){return '<li>'+c[i]+' × '+F[i][1]+'</li>'}).join(''):'<li>Nothing yet.</li>';well.classList.toggle('has',tray.length>0)}
+ mv.querySelector('.foods').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(tray.length>=SL.length){well.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:220});return}
+  var i=+b.dataset.i,p=SL[tray.length];tray.push(i);var g=document.createElement('img');g.className='f';g.src='f-'+F[i][0]+'.webp';g.alt='';
+  g.style.left=p[0]+'%';g.style.top=p[1]+'%';g.style.width=p[2]+'%';g.style.zIndex=p[1]>60?3:2;well.appendChild(g);upd()};
+ document.getElementById('tc').onclick=function(){tray=[];[].slice.call(well.querySelectorAll('.f')).forEach(function(n){n.remove()});upd()};upd();
  var d=new Date(),m=d.getHours()*60+d.getMinutes(),n=document.getElementById('now');
  n.textContent=(m>=600&&m<1290)?'Open now, until 9.30 pm':(m<600?'Opens at 10 am today':'Closed now, opens 10 am');
 })();

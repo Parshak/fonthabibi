@@ -8,7 +8,7 @@ from cards_kit import *
 from mathutils import Vector
 A = args(); K = float(A.get('scale', 1)); ITEM = A.get('item', 'burger'); TAG = A.get('tag', 'hero-' + ITEM)
 OUT3 = os.path.join(HERE, "..", "renders") + "/"
-SIZE = {'burger': (1500, 1300), 'chili': (2000, 800), 'coals': (2200, 900), 'food': (900, 900)}[ITEM]
+SIZE = {'burger': (1500, 1300), 'chili': (2000, 800), 'coals': (2200, 900), 'food': (900, 900), 'tray': (1500, 900)}[ITEM]
 s = reset(int(SIZE[0] * K), int(SIZE[1] * K), int(A.get('samples', 96)))
 s.render.film_transparent = True
 if A.get('dev') == 'cpu': s.cycles.device = 'CPU'
@@ -269,5 +269,39 @@ def food():
     dist = ext[0] / (2 * math.tan(math.atan(15 / 85))); v = Vector((0, -math.cos(.5), math.sin(.5))) * dist
     camera((v.x, v.y, v.z + ext[1]), (0, 0, ext[1]), 85)
 
-{'burger': burger, 'chili': chili, 'coals': coals, 'food': food}[ITEM]()
+# ---------------------------------------------------------------- the shop tray the food lands on
+def tray():
+    def rrect(a, b, rad, z, n=10):
+        out = []
+        for cx, cy, a0 in ((a - rad, b - rad, 0), (-a + rad, b - rad, math.pi / 2), (-a + rad, -b + rad, math.pi), (a - rad, -b + rad, 1.5 * math.pi)):
+            for i in range(n + 1):
+                t = a0 + math.pi / 2 * i / n; out.append((cx + rad * math.cos(t), cy + rad * math.sin(t), z))
+        return out
+    A_, B_, RD = 1.2, .75, .2
+    prof = [(0, 0), (-.012, .05), (0, .085), (.03, .1), (.06, .09), (.085, .03), (.11, .018)]
+    bm = bmesh.new(); rings = [[bm.verts.new(c) for c in rrect(A_ - d, B_ - d, RD - d * .6, z)] for d, z in prof]
+    for R0, R1 in zip(rings, rings[1:]):
+        n = len(R0)
+        for i in range(n): bm.faces.new([R0[i], R0[(i + 1) % n], R1[(i + 1) % n], R1[i]]).smooth = True
+    bm.faces.new(rings[-1]); bm.faces.new(list(reversed(rings[0])))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    body = mat('trayp', A.get('col', '#2a2320'), .28, coat=.5, bump=.06, bscale=300)
+    o = obj('tray', from_bm(bm), body); bev(o, .004, 2)
+    m = bpy.data.materials.new('liner'); m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links; b = n.get("Principled BSDF"); b.inputs['Roughness'].default_value = .6
+    g = n.new('ShaderNodeNewGeometry'); mp = n.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.pi / 4); l.new(g.outputs['Position'], mp.inputs['Vector'])
+    ck = n.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = 9; ck.inputs['Color1'].default_value = hexc('#fbf5e8'); ck.inputs['Color2'].default_value = hexc('#f1c9bd')
+    l.new(mp.outputs[0], ck.inputs['Vector']); l.new(ck.outputs[0], b.inputs['Base Color'])
+    nz = n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3; nz.inputs['Detail'].default_value = 3; l.new(g.outputs['Position'], nz.inputs['Vector'])
+    bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = .05; l.new(nz.outputs[0], bp.inputs['Height']); l.new(bp.outputs[0], b.inputs['Normal'])
+    bm = bmesh.new(); bm.faces.new([bm.verts.new(c) for c in rrect(A_ - .17, B_ - .17, .04, .024, 3)])
+    obj('liner', from_bm(bm), m, rot=(0, 0, math.radians(-2.5)))
+    world('#fff1e0', .5)
+    area((-2.6, -3.2, 3.6), (0, 0, 0), 2.6, 1500, '#fff4e6')
+    area((3.2, -1.2, 1.6), (0, 0, 0), 2.0, 300, '#ffe1c2')
+    area((1.8, 3.5, 2.2), (0, 0, 0), 2.0, 1200, '#ffc890')
+    dist = 1.58 / (2 * math.tan(math.atan(15 / 85))); v = Vector((0, -math.cos(.5), math.sin(.5))) * dist
+    camera((v.x, v.y, v.z + .03), (0, 0, .03), 85)
+
+{'burger': burger, 'chili': chili, 'coals': coals, 'food': food, 'tray': tray}[ITEM]()
 render(OUT3 + TAG + ".png")
