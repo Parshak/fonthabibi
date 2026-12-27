@@ -8,7 +8,7 @@ from cards_kit import *
 from mathutils import Vector
 A = args(); K = float(A.get('scale', 1)); ITEM = A.get('item', 'burger'); TAG = A.get('tag', 'hero-' + ITEM)
 OUT3 = os.path.join(HERE, "..", "renders") + "/"
-SIZE = {'burger': (1500, 1300), 'chili': (2000, 800), 'coals': (2200, 900)}[ITEM]
+SIZE = {'burger': (1500, 1300), 'chili': (2000, 800), 'coals': (2200, 900), 'food': (900, 900)}[ITEM]
 s = reset(int(SIZE[0] * K), int(SIZE[1] * K), int(A.get('samples', 96)))
 s.render.film_transparent = True
 if A.get('dev') == 'cpu': s.cycles.device = 'CPU'
@@ -191,5 +191,83 @@ def coals():
     area((2.5, 3.0, 2.5), (0, 0, .3), 3.0, 900, '#ffd2a0')
     camera((0, -5.0, 2.5), (0, 0, .28), 70)
 
-{'burger': burger, 'chili': chili, 'coals': coals}[ITEM]()
+# ---------------------------------------------------------------- menu food, one thing per picture
+def food():
+    KIND = A.get('kind', 'chicken')
+    paper = mat('paper', '#f7f0e2', .7); red = mat('redp', '#b3261e', .55); white = mat('plate', '#fbf8f2', .25, coat=.5)
+    def bowl(fill, top):
+        subsurf(lathe([(0, 0), (.3, 0), (.36, .03), (.5, .26), (.52, .3), (.5, .3), (.34, .05), (0, .04)], white, seg=48))
+        d = sph(.455, fill, (0, 0, .285), (1, 1, .36)); bpy.context.view_layer.update()
+        d = obj('fill', join_mesh([d]), fill); clay(d, .014, 2, .022, .06); top()
+    if KIND == 'chicken':
+        roast = mat('roast', '#c9792a', .32, coat=.7, sss=.1, col2='#6e2f0c', cscale=3.2, bump=.35, bscale=55)
+        bone = mat('bone', '#efe2c6', .5)
+        subsurf(lathe([(0, 0), (.55, 0), (.62, .02), (.8, .06), (.82, .08), (.6, .05), (0, .045)], white, seg=64))
+        ps = [sph(.36, roast, (0, .02, .33), (1.35, 1.0, .85)), sph(.24, roast, (.2, -.1, .44), (1.2, .8, .7)), sph(.24, roast, (.2, .14, .44), (1.2, .8, .7))]
+        for sy in (-1, 1):
+            ps.append(sph(.17, roast, (-.3, sy * .3, .3), (1.5, .85, .85), (0, -.5, sy * .5)))
+            ps.append(sph(.1, roast, (-.52, sy * .36, .42), (1.5, .8, .8), (0, -.7, sy * .3)))
+            ps.append(sph(.11, roast, (.3, sy * .36, .27), (1.6, .6, .55), (0, .2, -sy * .4)))
+        bpy.context.view_layer.update(); b = obj('bird', join_mesh(ps), roast); clay(b, .016, 8, .012, .2)
+        for sy in (-1, 1): rod((-.6, sy * .38, .5), (-.72, sy * .4, .6), .028, bone, caps=True)
+        lem = mat('lemon', '#f2cf2e', .4, sss=.3, bump=.3, bscale=90); lin = mat('lemin', '#f8ec9a', .3, sss=.5, coat=.5)
+        for x, y, a in ((.52, -.42, .4), (.62, -.2, 1.2), (-.2, -.56, -.3)):
+            sph(.11, lem, (x, y, .11), (1.5, .75, .8), (0, 0, a)); sph(.1, lin, (x, y, .135), (1.45, .7, .55), (0, 0, a))
+        for i in range(26):
+            a = rnd.uniform(0, 6.28); q = rnd.uniform(.5, .72)
+            sph(.03, mat('herb', '#3f7a1e', .6), (q * math.cos(a), q * math.sin(a), .07), (1.6, .9, .25), (0, 0, rnd.uniform(0, 3)), seg=8)
+    elif KIND == 'chips':
+        chip = mat('chip', '#ecc057', .6, col2='#c9902e', cscale=7, bump=.25, bscale=70, sss=.15)
+        bm = bmesh.new(); lo = [bm.verts.new((sx * .2, sy * .12, 0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        hi = [bm.verts.new((sx * .31, sy * .18, .5 + (.1 if sy > 0 else 0))) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        bm.faces.new(lo)
+        for i in range(4): bm.faces.new([lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]])
+        bx = obj('carton', from_bm(bm), red); so = bx.modifiers.new('so', 'SOLIDIFY'); so.thickness = .012
+        box((.34, .004, .16), paper, (0, -.158, .28), (math.radians(-12.5), 0, 0), b=0)
+        for i in range(46):
+            L = rnd.uniform(.42, .68); x = rnd.uniform(-.23, .23); y = rnd.uniform(-.1, .12)
+            box((.042, .042, L), chip, (x * 1.15, y, .22 + L / 2 + rnd.uniform(0, .08)), (rnd.uniform(-.16, .16) + y * .8, rnd.uniform(-.2, .2) + x * .5, rnd.uniform(0, 1.5)), b=.008)
+    elif KIND == 'corn':
+        corn = mat('corn', '#f0c22e', .35, coat=.5, col2='#7a4312', cscale=5, bump=1, bscale=42, bkind='vor', sss=.15)
+        prof = [(0, -.42), (.07, -.41), (.125, -.34), (.14, -.1), (.14, .15), (.12, .34), (.06, .41), (0, .42)]
+        for k, (y, a) in enumerate(((-.16, .25), (.2, -.2))):
+            subsurf(lathe(prof, corn, loc=(0, y, .16), rot=(0, math.pi / 2, a), seg=40), 1)
+            d = Vector((math.cos(a), math.sin(a), 0)); c = Vector((0, y, .16))
+            rod(c - d * .62, c + d * .62, .012, mat('skewer', '#c9a56a', .6))
+        box((.11, .1, .035), mat('butter', '#f7e08a', .3, sss=.4, coat=.4), (.05, -.16, .31), (0, .05, .4), b=.01)
+    elif KIND == 'drink':
+        subsurf(lathe([(0, 0), (.15, 0), (.165, .01), (.215, .62), (.225, .64), (0, .64)], paper, seg=48), 1)
+        lathe([(.176, .2), (.2, .46)], red, seg=48)
+        lid = mat('lid', '#ffffff', .15, trans=.85, alpha=1)
+        subsurf(lathe([(.232, .63), (.236, .66), (.2, .7), (.12, .78), (.05, .8), (.03, .8)], lid, seg=48), 1)
+        tube([(0.01, 0, .3), (.01, 0, .8), (.02, 0, .98), (.1, 0, 1.06), (.2, 0, 1.08)], .022, red)
+    elif KIND == 'rice':
+        ricem = mat('rice', '#fbf6e8', .5, sss=.3, bump=1, bscale=95, bkind='vor')
+        def top():
+            for i in range(30):
+                a = rnd.uniform(0, 6.28); q = rnd.uniform(0, .36)
+                sph(.022, mat('herb', '#3f7a1e', .6), (q * math.cos(a), q * math.sin(a), .29 + .16 * math.sqrt(max(0, 1 - (q / .47) ** 2))), (1.5, .9, .3), (0, 0, rnd.uniform(0, 3)), seg=8)
+        bowl(ricem, top)
+    elif KIND == 'tabouli':
+        tab = mat('tab', '#4f8a22', .55, col2='#2f5f12', cscale=22, bump=1, bscale=120, bkind='vor')
+        def top():
+            for i in range(26):
+                a = rnd.uniform(0, 6.28); q = rnd.uniform(0, .38)
+                box((.045, .045, .04), mat('tomd', '#d2301e', .25, coat=.6), (q * math.cos(a), q * math.sin(a), .29 + .16 * math.sqrt(max(0, 1 - (q / .47) ** 2))), (rnd.uniform(0, 1), rnd.uniform(0, 1), rnd.uniform(0, 1)), b=.01)
+            sph(.1, mat('lemon', '#f2cf2e', .4, sss=.3), (.28, -.2, .4), (1.5, .75, .8), (0, .3, .5))
+        bowl(tab, top)
+    elif KIND == 'sauce':
+        subsurf(lathe([(0, 0), (.2, 0), (.215, .01), (.25, .2), (.262, .22), (.25, .22), (.205, .03), (0, .025)], mat('tubp', '#ffffff', .15, trans=.7), seg=48), 1)
+        subsurf(lathe([(0, .185), (.1, .19), (.2, .18), (.243, .17)], mat('garlic', '#fdf9ee', .25, sss=.4, coat=.6), seg=48), 1)
+        tube([(-.08, 0, .19), (-.03, .05, .2), (.04, .02, .2), (.07, -.04, .195)], .012, mat('oil', '#d9c04a', .2, coat=1))
+        for i in range(8): sph(.014, mat('herb', '#3f7a1e', .6), (rnd.uniform(-.14, .14), rnd.uniform(-.14, .14), .195), (1.5, .9, .3), (0, 0, rnd.uniform(0, 3)), seg=8)
+    world('#fff1e0', .5)
+    area((-2.6, -3.2, 3.2), (0, 0, .3), 2.0, 900, '#fff4e6')
+    area((3.2, -1.2, 1.2), (0, 0, .3), 2.0, 220, '#ffe1c2')
+    area((1.8, 3.5, 2.0), (0, 0, .4), 1.6, 1000, '#ffc890')
+    ext = {'chicken': (1.9, .22), 'chips': (1.35, .42), 'corn': (1.5, .16), 'drink': (1.35, .52), 'rice': (1.25, .2), 'tabouli': (1.25, .2), 'sauce': (.75, .12)}[KIND]
+    dist = ext[0] / (2 * math.tan(math.atan(15 / 85))); v = Vector((0, -math.cos(.5), math.sin(.5))) * dist
+    camera((v.x, v.y, v.z + ext[1]), (0, 0, ext[1]), 85)
+
+{'burger': burger, 'chili': chili, 'coals': coals, 'food': food}[ITEM]()
 render(OUT3 + TAG + ".png")
