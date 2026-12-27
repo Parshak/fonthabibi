@@ -32,9 +32,175 @@ const faqRows = (X) => X.lines(X.c.faq).map((l) => l.split(/\s*\|\s*/)).filter((
 const year = new Date().getFullYear();
 
 /* ============================================================
-   1. RESTAURANT · a street at dusk, then a printed menu. Centered, serif, short.
+   1. RESTAURANT · "Flame". One giant word with a 3D burger over it, the burger pulled apart on scroll,
+      build your tray on a 3D tray (no price per dish; one general range for the shop), glass hours card.
+      The street-at-dusk design it replaced is kept below as restaurantStreet (not in use).
    ============================================================ */
+const FLAME_LAYERS = ["bun0", "leaf0", "fillet", "cheese", "tom", "leaf1", "bun1"];
+const FLAME_FOODS = [["burger", /burger|stack|roll|sandwich|wrap/], ["chicken", /chicken|chook|wings?/], ["chips", /chips|fries/], ["corn", /corn/], ["rice", /rice/], ["tabouli", /tabouli|tabbouleh|salad|slaw/], ["sauce", /sauce|dip|toum|mayo|gravy|hummus/], ["drink", /drink|soda|juice|cola|coke|water|lemonade|coffee|tea|shake/]];
+export const FLAME_FILES = ["burger", "tray", ...FLAME_LAYERS.map((l) => "l-" + l), ...FLAME_FOODS.map((f) => "f-" + f[0])].map((n) => `flame/${n}.webp`);
+const FLAME_LABELS = [[3, "R", "Milk bun", "Baked down the road, toasted on the grill."], [2, "L", "Cos lettuce", "Washed and torn by hand, never bagged."], [1, "R", "Tomato", "Three thick slices. Yes, three."], [0, "L", "Cheese", "Melted over the fillet for the last 20 seconds."], [-1, "R", "Chicken thigh", "Marinated overnight, then straight over the coals."], [-2, "L", "More lettuce", "So the bun never goes soggy."], [-3, "R", "The other half", "Buttered. Obviously."]];
+
 function restaurant(X) {
+  const { h, c, name, t } = X;
+  const A = X.assets + "flame/";
+  // the dishes: the full menu if there is one, else the short list. [name, one line, price (only if the owner typed one)]
+  let items = X.xkind === "menu" ? X.xr.filter((r) => r.length > 1 && r[0]) : [];
+  if (!items.length) items = X.services;
+  items = items.slice(0, 16).map((r) => { const k = (FLAME_FOODS.find((f) => f[1].test((r[0] || "").toLowerCase())) || [""])[0]; return [k, r[0] || "", r[1] || "", r[2] || ""]; });
+  const words = name.toUpperCase().split(/[^A-Z0-9]+/).filter((w) => w.length > 2);
+  const word = words.find((w) => w.length <= 6) || (words[0] || "GRILL").slice(0, 7);
+  const wsize = Math.min(37, 180 / word.length), fsize = Math.min(15.4, 205 / Math.max(6, name.length));
+  const range = (c.priceRange || "").trim();
+  const callHref = X.has("phone") ? `tel:${X.tel(c.phone)}` : X.has("email") ? `mailto:${h(c.email)}` : "";
+  const cta = h(c.cta || "Order pick up");
+  const f = X.facts;
+  const tag = (x) => h(x.filter(Boolean).join(" "));
+  const dk = X.dark;
+  const body = `
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:ital,wdth,wght@0,100,400..900;1,125,900&display=swap" rel="stylesheet">
+<nav class="f-nav"><b class="logo">${X.NM}</b><a class="hide" href="#apart">The burger</a>${items.length ? `<a class="hide" href="#menu">Menu</a>` : ""}<a class="hide" href="#visit">Find us</a><a class="f-btn" href="${items.length ? "#menu" : "#visit"}">${cta}</a></nav>
+<header class="f-hero" id="top">
+  <div class="f-word" aria-hidden="true">${h(word)}</div>
+  <h1 class="f-sr">${h(name)}. ${h(c.tagline || "")}</h1>
+  <div class="f-bur"><img src="${h(A)}burger.webp" alt="A flame grilled chicken burger with lettuce, tomato and cheese" width="1500" height="1300"></div>
+  ${f[0] ? `<div class="f-tag l">${tag(f[0])}<i></i></div>` : ""}${f[1] ? `<div class="f-tag r">${tag(f[1])}<i></i></div>` : ""}
+  ${c.tagline ? `<p class="f-sub">${h(c.tagline)}</p>` : ""}
+  <div class="f-glass f-card">${items[0] ? `<h4 class="f-slant">${h(items[0][1])}</h4>` : ""}<p>${h(c.intro || "")}${range ? ` Most meals ${h(range)}.` : ""}</p><a class="f-btn" href="${items.length ? "#menu" : "#visit"}">${items.length ? "Build your tray" : cta}</a></div>
+</header>
+<section class="f-apart" id="apart"><div class="f-stick">
+  <h2 class="f-slant">Pull it<br><em>apart.</em></h2>
+  <p class="f-lead">Keep scrolling. Nothing in here comes out of a freezer, and we can prove it one layer at a time.</p>
+  <div class="f-stack" id="fstack">${FLAME_LAYERS.map((l, i) => `<img src="${h(A)}l-${l}.webp" alt="" data-k="${i - 3}">`).join("")}</div>
+  ${FLAME_LABELS.map(([k, s, b, p]) => `<div class="f-lab ${s}" data-k="${k}"><b>${b}</b><span>${p}</span></div>`).join("")}
+</div></section>
+${items.length ? `<section class="f-menu" id="menu">
+  <h2 class="f-slant">${(() => { const w = h(c.extraTitle && X.xkind === "menu" ? c.extraTitle : c.servicesTitle || "On the grill").split(" "); const l = w.pop(); return `${w.join(" ")} <em>${l}</em>`; })()}</h2>
+  <div class="f-build"><div class="f-foods" id="ffoods">${items.map((r, i) => `<button data-i="${i}" data-n="${h(r[1])}"><i></i>${r[0] ? `<img src="${h(A)}f-${r[0]}.webp" alt="" width="720" height="720" loading="lazy">` : `<em class="f-ini">${h(r[1].trim().charAt(0).toUpperCase())}</em>`}<b>${h(r[1])}</b>${r[2] ? `<span>${h(r[2])}</span>` : ""}${r[3] ? `<span class="f-pr">${h(r[3])}</span>` : ""}</button>`).join("")}</div>
+  <div class="f-glass f-tray"><h3 class="f-slant">Your tray</h3><div class="f-well" id="fwell"><img class="t" src="${h(A)}tray.webp" alt="" width="1500" height="900"><b>Tap food to fill your tray</b></div><ul id="ftl"></ul>
+  <div class="f-tot">${range ? `<span class="f-range"><b class="f-slant">${h(range)}</b>for most meals</span>` : "<span></span>"}<span><button class="f-btn ghost" id="ftc">Clear</button>${callHref ? ` <a class="f-btn" id="fto" href="${callHref}">${X.has("phone") ? "Call" : "Email"} with this order</a>` : ""}</span></div></div></div>
+</section>` : ""}
+<section class="f-visit" id="visit">
+  <div><h2 class="f-slant">Come <em>hungry.</em></h2>${c.about ? `<p class="f-about">${h(c.about)}</p>` : ""}</div>
+  <div class="f-glass"><p class="open" hidden></p>
+  ${X.has("address") ? `<h4>Where</h4><p><a href="${X.mapURL(c.address)}" target="_blank" rel="noopener">${h(c.address)}</a></p>` : ""}
+  ${X.has("phone") ? `<h4>Call</h4><p><a href="tel:${X.tel(c.phone)}">${h(c.phone)}</a></p>` : ""}
+  ${X.hours.length ? `<div class="hours"><h4>${h(c.hoursTitle || "Hours")}</h4>${hoursUL(X)}</div>` : ""}
+  ${callHref ? `<a class="f-btn" href="${callHref}">${cta}</a>` : ""}</div>
+</section>
+<footer class="f-foot"><div class="f-big">${h(name.toUpperCase())}</div><p><span>© ${year} ${h(name)}</span><span>${[c.address, c.phone].filter(Boolean).map(h).join(" · ")}</span></p></footer>`;
+  const bg1 = dk ? X.mix(t.bgHex, "#ffffff", 0.1) : X.mix(t.bgHex, "#ffffff", 0.55);
+  const css = `
+body{--bg1:${bg1};--bg2:var(--bg);--word:var(--accent);--glass:${dk ? "rgba(255,255,255,.09)" : "rgba(255,255,255,.45)"};--edge:${dk ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.8)"};--glow:${X.mix(t.accent, "#000000", 0.3)}38;font-family:Archivo,var(--f-body);font-size:16px;line-height:1.45}
+a{text-decoration:none}
+.notice{position:relative;z-index:60}
+.f-slant{font-family:Archivo,var(--f-ui);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:-.02em}
+.f-sr{position:absolute;left:-9999px}
+.f-nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:30px;padding:20px 4vw;font-weight:600;font-size:15px;z-index:50}
+.notice ~ .f-nav{top:38px}
+.f-nav .logo{font-size:26px;margin-right:auto;font-family:var(--f-display);font-weight:var(--w-display)}
+.f-btn{display:inline-block;padding:12px 22px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px;border:0;cursor:pointer}
+.f-btn.ghost{background:none;border:1.5px solid var(--ink);color:var(--ink)}
+.f-glass{border-radius:22px;padding:20px 22px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--edge);box-shadow:0 18px 50px var(--glow),inset 0 1px 0 var(--edge)}
+.f-glass h4{font-size:15px;margin-bottom:6px}.f-glass p{font-size:14px;line-height:1.45;margin-bottom:12px}
+.f-hero{position:relative;height:100svh;min-height:620px;max-height:1100px;overflow:hidden;background:radial-gradient(70vw 70vh at 50% 62%,var(--bg1),var(--bg2))}
+.f-word{position:absolute;left:0;right:0;top:50%;transform:translateY(-62%);text-align:center;font-family:Anton,var(--f-display);font-size:${wsize.toFixed(1)}vw;line-height:.9;color:var(--word);letter-spacing:-.01em;white-space:nowrap;animation:f-rise 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes f-rise{from{transform:translateY(-40%);opacity:0}}
+.f-bur{position:absolute;left:50%;bottom:-2svh;width:min(60vw,86svh,940px);transform:translateX(-50%);z-index:5;filter:drop-shadow(0 4vh 3.5vh rgba(60,20,0,.38));animation:f-drop 1.1s .25s cubic-bezier(.3,1.4,.5,1) both}
+.f-bur img{width:100%;height:auto;animation:f-bob 6s ease-in-out infinite}
+@keyframes f-drop{from{transform:translate(-50%,-90vh)}}
+@keyframes f-bob{50%{transform:translateY(-1.2vh) rotate(-.6deg)}}
+.f-sub{position:absolute;left:4vw;bottom:5svh;z-index:8;font-family:var(--f-display);font-weight:var(--w-display);font-size:clamp(22px,2.8vw,40px);line-height:1.05;width:min(24vw,340px)}
+.f-card{position:absolute;right:4vw;bottom:5svh;width:300px;z-index:8}
+.f-tag{position:absolute;z-index:8;font-size:14px;font-weight:600;line-height:1.3;width:180px}
+.f-tag i{position:absolute;height:1.5px;background:var(--ink);top:10px;width:9vw}
+.f-tag i:after{content:"";position:absolute;width:7px;height:7px;border-radius:9px;background:var(--ink);top:-3px}
+.f-tag.l{left:calc(50% - min(22.5vw,32svh) - 9vw - 190px);bottom:24svh;text-align:right}.f-tag.l i{left:190px}.f-tag.l i:after{right:0}
+.f-tag.r{right:calc(50% - min(22.5vw,32svh) - 9vw - 190px);bottom:37svh}.f-tag.r i{right:190px}.f-tag.r i:after{left:0}
+.f-apart{position:relative;height:330vh;background:linear-gradient(var(--bg2),var(--bg1) 30%,var(--bg1) 70%,var(--bg2))}
+.f-stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.f-apart h2{position:absolute;left:4vw;top:11svh;font-size:clamp(34px,6vw,92px);line-height:.88;z-index:3}
+h2 em{color:var(--word);font-style:italic}
+.f-lead{position:absolute;left:4vw;bottom:4svh;width:min(250px,20vw);font-size:14px;line-height:1.5;opacity:.8}
+.f-stack{position:absolute;left:50%;top:50%;width:min(62vw,88svh);aspect-ratio:1500/1300;transform:translate(-50%,-50%)}
+.f-stack img{position:absolute;inset:0;width:100%;will-change:transform;filter:drop-shadow(0 1.6vh 1.4vh rgba(60,20,0,.28))}
+.f-lab{position:absolute;z-index:6;width:min(250px,24vw);opacity:0;transition:opacity .35s,transform .35s;transform:translateY(12px)}
+.f-lab.on{opacity:1;transform:none}
+.f-lab b{display:block;font-size:clamp(15px,1.5vw,21px)}.f-lab span{font-size:14px;line-height:1.4;opacity:.85}
+.f-lab.L{left:calc(50% - min(31vw,44svh) - min(250px,24vw) + 2vw);text-align:right}.f-lab.R{left:calc(50% + min(31vw,44svh) - 2vw)}
+.f-menu{position:relative;padding:14vh 4vw 12vh;background:var(--bg2)}
+.f-menu h2{font-size:clamp(40px,9vw,150px);line-height:.85;text-align:center}
+.f-build{display:grid;grid-template-columns:1fr 1.15fr;gap:3vw;padding-top:6vh;align-items:start;max-width:1320px;margin:0 auto}
+.f-foods{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.f-foods button{position:relative;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center;padding:0 0 6px}
+.f-foods i{display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--bg1),transparent 70%),var(--glass);border:1px solid var(--edge);box-shadow:0 10px 26px var(--glow)}
+.f-foods img{position:absolute;left:4%;top:-4%;width:92%;height:auto;max-width:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 10px 8px rgba(60,20,0,.28))}
+.f-foods button:hover img,.f-foods button:hover .f-ini{transform:translateY(-8px) scale(1.08)}
+.f-ini{position:absolute;left:0;right:0;top:0;aspect-ratio:1;display:grid;place-items:center;font:normal 400 clamp(34px,5vw,64px)/1 Anton,var(--f-display);color:var(--word);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.f-foods b{display:block;font-size:14px;margin-top:8px;line-height:1.15}.f-foods span{display:block;font-size:12.5px;opacity:.75;line-height:1.25;margin-top:2px}.f-foods .f-pr{font-weight:800;opacity:1}
+.f-tray{position:sticky;top:30px;border-radius:34px;padding:22px}
+.f-tray h3{font-size:22px}
+.f-well{position:relative;margin:6px -10px 4px;aspect-ratio:1500/900}
+.f-well>img.t{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 22px 18px rgba(40,15,0,.35))}
+.f-well>b{position:absolute;left:0;right:0;top:44%;text-align:center;color:#8a7a6a;font-weight:700;font-size:15px;z-index:1;transition:opacity .3s}
+.f-well.has>b{opacity:0}
+.f-well .f{position:absolute;height:auto;max-width:none;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 5px rgba(0,0,0,.35));animation:f-land .55s cubic-bezier(.3,1.5,.5,1) both}
+.f-well span.f{aspect-ratio:1;border-radius:50%;background:#fffaf0;border:3px solid #fff;display:grid;place-items:center;font:400 clamp(16px,2.4vw,30px)/1 Anton,var(--f-display);color:var(--accent);transform:translate(-50%,-75%) scale(.62,.4)}
+@keyframes f-land{from{transform:translate(-50%,-260%) rotate(-25deg);opacity:0}}
+.f-range{font-size:14px;line-height:1.35}.f-range b{display:block;font-size:22px}
+.f-tot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.f-tray ul{list-style:none;font-size:13.5px;margin:0 0 12px;opacity:.85;min-height:20px}
+.f-visit{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:4vw;align-items:center;padding:13vh 4vw;background:radial-gradient(60vw 60vh at 25% 50%,var(--bg1),var(--bg2))}
+.f-visit h2{font-size:clamp(46px,10.5vw,170px);line-height:.82}.f-visit h2 em{display:block}
+.f-about{margin-top:26px;max-width:520px;font-size:17px}
+.f-visit .f-glass{padding:30px}.f-visit .f-glass h4{margin-top:4px;font-weight:800}.f-visit .f-glass p{font-size:16px}
+.hours ul{list-style:none;margin:0 0 18px;font-size:15px}.hours li{display:flex;justify-content:space-between;gap:18px;padding:3px 0}.hours li.today{font-weight:800}
+.open{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:12px!important;font-weight:800}
+.f-foot{padding:6vh 4vw 3vh;background:var(--bg2);overflow:hidden}
+.f-big{font-family:Anton,var(--f-display);font-size:${fsize.toFixed(1)}vw;line-height:.9;color:var(--word);white-space:nowrap;text-align:center}
+.f-foot p{display:flex;justify-content:space-between;gap:20px;font-size:13px;margin-top:3vh;opacity:.75;flex-wrap:wrap}
+@media (max-width:760px){
+ .f-nav{gap:12px;padding:14px 5vw}.f-nav .hide{display:none}.f-nav .logo{font-size:21px}
+ .f-word{font-size:${Math.min(44, 196 / word.length).toFixed(1)}vw;top:30%}
+ .f-bur{width:100vw;bottom:calc(5svh + 205px)}
+ .f-tag{display:none}
+ .f-sub{left:5vw;right:5vw;width:auto;bottom:calc(5svh + 150px);font-size:24px;text-align:center}
+ .f-card{left:5vw;right:5vw;width:auto;bottom:3svh;padding:14px 18px}.f-card p{margin-bottom:8px}
+ .f-apart h2{top:9svh;left:5vw}.f-lead{display:none}
+ .f-stack{width:118vw;transform:translate(-50%,-40%)}
+ .f-lab{width:44vw}.f-lab.L{left:4vw;text-align:left}.f-lab.R{left:auto;right:4vw;text-align:right}
+ .f-lab span{display:none}.f-lab b{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:inline-block;padding:6px 12px;border-radius:99px;font-size:14px}
+ .f-build{grid-template-columns:1fr}.f-foods{gap:10px}.f-foods b{font-size:12px}.f-foods span:not(.f-pr){display:none}.f-tray{position:static;padding:16px}
+ .f-visit{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
+  const js = `<script>(function(){
+var sec=document.getElementById('apart'),stack=document.getElementById('fstack'),imgs=[].slice.call(stack.querySelectorAll('img')),labs=[].slice.call(document.querySelectorAll('.f-lab')),tick=0;
+function draw(){tick=0;var r=sec.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,-r.top/(r.height-vh)));
+ var open=Math.min(1,p/.6),e=open*open*(3-2*open),hh=stack.offsetHeight,gap=hh*.098*e,sr=stack.getBoundingClientRect(),st=stack.parentNode.getBoundingClientRect().top;
+ imgs.forEach(function(im){im.style.transform='translateY('+(-im.dataset.k*gap)+'px)'});
+ labs.forEach(function(l,i){var k=+l.dataset.k;l.style.top=(sr.top-st+hh*(.6-k*.035)-k*gap-14)+'px';l.classList.toggle('on',p>.12+i*.07)})}
+function ask(){if(!tick)tick=requestAnimationFrame(draw)}
+addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);draw();
+var foods=document.getElementById('ffoods'),well=document.getElementById('fwell');if(!foods)return;
+var SL=[[24,50,19],[41.5,50,19],[58.5,50,19],[76,50,19],[19,76,23],[39.5,76,23],[60.5,76,23],[81,76,23]],tray=[],tl=document.getElementById('ftl'),to=document.getElementById('fto'),href=to?to.getAttribute('href'):'';
+function upd(){var c={},o=[];tray.forEach(function(n){if(!c[n])o.push(n);c[n]=(c[n]||0)+1});
+ tl.textContent='';(o.length?o:['Nothing yet.']).forEach(function(n){var li=document.createElement('li');li.textContent=c[n]?c[n]+' \\u00d7 '+n:n;tl.appendChild(li)});
+ well.classList.toggle('has',tray.length>0);
+ if(to&&href.indexOf('mailto:')==0)to.href=href+'?subject='+encodeURIComponent('Order for pick up')+'&body='+encodeURIComponent(o.map(function(n){return c[n]+' x '+n}).join('\\n'))}
+foods.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(tray.length>=SL.length){well.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:220});return}
+ var p=SL[tray.length],im=b.querySelector('img'),g;tray.push(b.dataset.n);
+ if(im){g=document.createElement('img');g.src=im.src;g.alt=''}else{g=document.createElement('span');g.textContent=b.querySelector('.f-ini').textContent}
+ g.className='f';g.style.left=p[0]+'%';g.style.top=p[1]+'%';g.style.width=p[2]+'%';g.style.zIndex=p[1]>60?3:2;well.appendChild(g);upd()};
+document.getElementById('ftc').onclick=function(){tray=[];[].slice.call(well.querySelectorAll('.f')).forEach(function(n){n.remove()});upd()};upd();
+})();</scr` + `ipt>`;
+  return { css, body, js };
+}
+
+/* ============================================================
+   1b. RESTAURANT (old, not in use) · a street at dusk, then a printed menu. Centered, serif, short.
+   ============================================================ */
+function restaurantStreet(X) {
   const { h, c, name, NM, t } = X;
   const groups = []; let cur = null;
   if (X.xkind === "menu") X.xr.forEach((r) => { if (r.length === 1) { cur = { t: r[0], items: [] }; groups.push(cur); } else { if (!cur) { cur = { t: "", items: [] }; groups.push(cur); } cur.items.push(r); } });

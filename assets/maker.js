@@ -11,8 +11,8 @@
 import { loadData, esc, flash, cssStack, voiceImportURL } from "./fh-core.js?v=20261224a";
 import { LETTERINGS, OWN_LETTER, letteringOf, letterCSS, letterFontURL, drawLogo } from "./lettering.js?v=20261225a";
 import { zip } from "./kit-pack.js?v=20261225e";
-import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor, ownFiles } from "./site-gen.js?v=20261226d";
-import { BIZ } from "./site-content.js?v=20261226b";
+import { buildSite, PARTS, PART_LABEL, PRESETS, randomLayout, countLayouts, sceneFor, sceneFiles, worldFiles, designFor, ownFiles } from "./site-gen.js?v=20261227a";
+import { BIZ } from "./site-content.js?v=20261227a";
 
 /* Payment: put the checkout link here when it is ready (for example a
    Stripe Payment Link). While it is empty, downloading is free and the
@@ -60,7 +60,7 @@ const kitOf = (s) => { const list = kitsFor(s.biz); return list[((s.kit % list.l
 // The first question on the short contact form, per kind of business.
 const ASK = { realestate: "Address of the property you want valued", trades: "What needs fixing or building?", wedding: "Your date and number of guests", travel: "Where and when do you want to go?", finance: "What do you need help with?", education: "Which class, and what year is the student in?", agency: "Tell us about the project", portfolio: "Tell me about the project" };
 // The slim notice bar at the very top: real sites use it for the one thing that is new this week.
-const NOTE = { restaurant: "Now taking bookings for New Year's Eve", bakery: "Order holiday cakes by Thursday", grocery: "Free delivery this week on orders over $50", barber: "Walk-ins welcome before 11 am", beauty: "Gift cards for any treatment, ready in a minute", fitness: "First class free this month", medical: "New patients welcome. Same-day appointments most days", finance: "Tax returns due soon. Book a free first call", realestate: "Thinking of selling? Free appraisal this month", trades: "Emergency call-outs, day and night", automotive: "Book your service online in two minutes", tech: "New: the team plan is here", education: "Enrolments open for next term", kids: "Tours every Tuesday and Thursday morning", wedding: "Now booking dates for next season", fashion: "New season is in. Free shipping this week", art: "New show opens Friday night", nightlife: "This Saturday: doors at 8", travel: "Early booking offer for next season", community: "Volunteers needed this Saturday", agency: "Now booking projects for next quarter", publishing: "The new issue is out", gaming: "New update out now", portfolio: "Open for new work from next month" };
+const NOTE = { restaurant: "Open New Year's Day from 11 am", bakery: "Order holiday cakes by Thursday", grocery: "Free delivery this week on orders over $50", barber: "Walk-ins welcome before 11 am", beauty: "Gift cards for any treatment, ready in a minute", fitness: "First class free this month", medical: "New patients welcome. Same-day appointments most days", finance: "Tax returns due soon. Book a free first call", realestate: "Thinking of selling? Free appraisal this month", trades: "Emergency call-outs, day and night", automotive: "Book your service online in two minutes", tech: "New: the team plan is here", education: "Enrolments open for next term", kids: "Tours every Tuesday and Thursday morning", wedding: "Now booking dates for next season", fashion: "New season is in. Free shipping this week", art: "New show opens Friday night", nightlife: "This Saturday: doors at 8", travel: "Early booking offer for next season", community: "Volunteers needed this Saturday", agency: "Now booking projects for next quarter", publishing: "The new issue is out", gaming: "New update out now", portfolio: "Open for new work from next month" };
 // The enquiry bar on the first screen: its boxes, per kind of business.
 const ASKBAR = { realestate: "Suburb or postcode | Buy, rent or sell?", travel: "Where to? | When? | How many people?", wedding: "Your date | Number of guests", kids: "Your child's age | Your suburb", tech: "Your work email", publishing: "Your email" };
 // Questions real customers of each kind ask (from studying real sites). The owner types their own answers.
@@ -89,7 +89,7 @@ const sampleWords = (biz) => {
     aboutTitle: b.aboutTitle, about: b.about, facts: b.facts.map((x) => [...x]),
     galleryTitle: "Gallery", contactTitle: "Get in touch",
     formAsk: ASK[biz] || "What do you need?", notice: NOTE[biz] || "", faqTitle: "Good to know", faq: FAQ[biz] || "", askBar: ASKBAR[biz] || "Your name | What do you need?",
-    extraKind: b.x?.[0] || "", extraTitle: b.x?.[1] || "", extra: b.x?.[2] || "",
+    priceRange: b.range || "", extraKind: b.x?.[0] || "", extraTitle: b.x?.[1] || "", extra: b.x?.[2] || "",
     phone: "0400 000 000", email: "hello@example.com", address: "1 Example Street, Your Suburb", hours: b.hours,
     instagram: "", facebook: "", tiktok: "",
   };
@@ -189,6 +189,7 @@ const FIELDS = [
   ["intro", "A sentence under it", "What you do, for who, and where.", "area"],
   ["cta", "Main button", "What should visitors do? For example: Book now, Call us, Get a quote."],
   ["askBar", "Boxes in the enquiry bar", "Shown on designs with an enquiry bar on the first screen. Up to three, with | between them. The answers arrive in your email."],
+  ["priceRange", "Price range", "For food shops. One general range, like $10 to $20. Prices on single dishes are optional: leave them empty and none show. Empty this to hide it."],
   ["notice", "Notice at the very top", "A short line for news: holiday hours, an offer, a deadline. Empty it to hide the bar."],
 ];
 const CONTACT = [
@@ -245,7 +246,7 @@ function renderWords() {
   $("#form-words").innerHTML = `
     ${FIELDS.slice(0, 1).map(field).join("")}
     ${lettersHTML()}
-    ${FIELDS.slice(1).map(field).join("")}
+    ${FIELDS.slice(1).filter((f) => f[0] !== "priceRange" || S.biz === "restaurant").map(field).join("")}
     <div class="group"><h3>${esc("Services, menu or prices")}</h3><p>Name, a short line, and a price if you want one. Leave a row empty to hide it.</p>
       <label class="field"><span>Heading</span><input data-k="servicesTitle" value="${esc(c.servicesTitle)}"></label>
       <div id="svc">${c.services.map((s, i) => `<div class="svc-row" data-i="${i}"><input data-s="0" value="${esc(s[0])}" placeholder="Name" aria-label="Service name"><input data-s="1" value="${esc(s[1])}" placeholder="Short line" aria-label="Short description"><input data-s="2" value="${esc(s[2] || "")}" placeholder="Price" aria-label="Price"><button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></div>`).join("")}</div>
